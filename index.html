@@ -28,12 +28,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* domů: nahoře kopec, dole údolí */
 #home .stop{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 8vw;text-align:left;transition:background .3s}
 #home .stop:active{filter:brightness(1.25)}
-#up{background:#1e2422}
+#train{background:#1b2230}
+#up{background:#1e2422;border-top:2px solid var(--bg)}
 #down{background:#262019;border-top:2px solid var(--bg)}
+#far{background:#1f1d24;border-top:2px solid var(--bg)}
 .stop .arr{font-size:clamp(28px,9vw,44px);color:var(--dim);line-height:1}
-.stop .nm{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(46px,14vw,92px);line-height:.95;margin:.08em 0 .12em}
+.stop .nm{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(38px,min(11vw,8.5vh),84px);line-height:.95;margin:.08em 0 .12em}
 .stop .to{font-size:clamp(18px,5vw,24px);color:var(--dim)}
-.stop .pv{margin-top:.9em;font-size:clamp(17px,4.6vw,22px);min-height:1.3em}
+.stop .pv{margin-top:.5em;font-size:clamp(17px,4.6vw,22px);min-height:1.3em}
 .stop .pv b{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:.02em}
 #gear{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));font-size:14px;color:var(--dim);padding:12px}
 
@@ -44,8 +46,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #det h2{font-size:20px;font-weight:600;opacity:.85}
 #det main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 5vw}
 #big{font-size:min(42vw,34vh);line-height:.82}
+#big.long{font-size:min(30vw,30vh)}
 #word{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(30px,9vw,54px);margin-top:.25em;text-transform:lowercase}
-#info{margin-top:1em;font-size:clamp(16px,4.4vw,20px);opacity:.88}
+#info{white-space:pre-line;margin-top:1em;font-size:clamp(16px,4.4vw,20px);opacity:.88}
+#tn{font-size:14px;opacity:.75;margin-top:.5em}
 #det footer{padding:0 20px 22px;text-align:center;font-size:clamp(16px,4.4vw,20px);opacity:.85;min-height:3.2em}
 #note{font-size:14px;opacity:.8;margin-top:.4em}
 
@@ -61,6 +65,8 @@ input{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;bor
 .row input{width:100%}
 .btn{display:inline-block;margin-top:22px;padding:14px 22px;background:var(--ink);color:var(--bg);border-radius:4px;font-weight:600}
 .btn.ghost{background:none;color:var(--ink);border:1px solid #555;margin-left:8px}
+label.chk{display:flex;align-items:center;gap:12px;margin:10px 0;min-height:44px}
+label.chk input{width:24px;height:24px;flex:none;accent-color:#f3f1ec}
 #pick .opt{display:block;width:100%;max-width:34em;text-align:left;padding:16px;margin-bottom:10px;border:1px solid #555;border-radius:4px}
 #pick .opt small{display:block;color:var(--dim);font-weight:500;margin-top:4px}
 </style>
@@ -68,6 +74,12 @@ input{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;bor
 <body>
 
 <section id="home" class="scr on">
+  <button class="stop" id="train" data-go="vlak">
+    <span class="arr">vlak</span>
+    <span class="nm">Vysočany</span>
+    <span class="to">směr hlavní nádraží</span>
+    <span class="pv" id="pv-vlak"></span>
+  </button>
   <button class="stop" id="up" data-go="nahoru">
     <span class="arr">↑ do kopce</span>
     <span class="nm">Klíčovská</span>
@@ -80,6 +92,12 @@ input{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;bor
     <span class="to">směr Vysočanská</span>
     <span class="pv" id="pv-dolu"></span>
   </button>
+  <button class="stop" id="far" data-go="klicov">
+    <span class="arr">↓ dál pěšky</span>
+    <span class="nm">Ke Klíčovu</span>
+    <span class="to">směr Vysočanská</span>
+    <span class="pv" id="pv-klicov"></span>
+  </button>
   <button id="gear">nastavení</button>
 </section>
 
@@ -89,6 +107,7 @@ input{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;bor
     <div id="big" class="num">–:––</div>
     <div id="word"></div>
     <div id="info"></div>
+    <div id="tn"></div>
   </main>
   <footer><div id="next"></div><div id="note"></div></footer>
 </section>
@@ -98,7 +117,16 @@ input{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;bor
   <p>Živé odjezdy jdou z otevřených dat pražské dopravy (Golemio). Potřebují bezplatný klíč: zaregistruj se na <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>, vygeneruj klíč a vlož ho sem. Na každém telefonu jednou.</p>
   <label for="k">Klíč k Golemiu</label>
   <input id="k" autocomplete="off" spellcheck="false" placeholder="dlouhý řetězec znaků">
+  <p style="margin-top:22px">Které zastávky ukazovat na úvodní obrazovce:</p>
+  <label class="chk"><input type="checkbox" id="s-vlak"> Vlak z Vysočan</label>
+  <label class="chk"><input type="checkbox" id="s-nahoru"> Klíčovská</label>
+  <label class="chk"><input type="checkbox" id="s-dolu"> Pod Krocínkou</label>
+  <label class="chk"><input type="checkbox" id="s-klicov"> Ke Klíčovu</label>
   <p style="margin-top:22px">Kolik minut ti trvá cesta na zastávku. Podle toho se mění barva.</p>
+  <div class="row">
+    <div><label for="w-vlak">Vysočany vlak pěšky</label><input id="w-vlak" type="number" inputmode="numeric" min="1" max="40"></div>
+    <div><label for="r-vlak">Vysočany vlak rychle</label><input id="r-vlak" type="number" inputmode="numeric" min="1" max="40"></div>
+  </div>
   <div class="row">
     <div><label for="w-dolu">Pod Krocínkou pěšky</label><input id="w-dolu" type="number" inputmode="numeric" min="1" max="30"></div>
     <div><label for="r-dolu">Pod Krocínkou během</label><input id="r-dolu" type="number" inputmode="numeric" min="1" max="30"></div>
@@ -106,6 +134,10 @@ input{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;bor
   <div class="row">
     <div><label for="w-nahoru">Klíčovská pěšky</label><input id="w-nahoru" type="number" inputmode="numeric" min="1" max="30"></div>
     <div><label for="r-nahoru">Klíčovská během</label><input id="r-nahoru" type="number" inputmode="numeric" min="1" max="30"></div>
+  </div>
+  <div class="row">
+    <div><label for="w-klicov">Ke Klíčovu pěšky</label><input id="w-klicov" type="number" inputmode="numeric" min="1" max="30"></div>
+    <div><label for="r-klicov">Ke Klíčovu během</label><input id="r-klicov" type="number" inputmode="numeric" min="1" max="30"></div>
   </div>
   <button class="btn" id="save">Uložit</button><button class="btn ghost" id="reset">Znovu určit směry</button>
 </section>
@@ -119,8 +151,11 @@ input{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;bor
 <script>
 {
 const STOPS={
-  nahoru:{name:'Klíčovská',alt:['Klíčovská'],to:'Prosek',kw:['prosek','novoborsk','letňan','střížkov','čakovic'],walk:8,run:5},
-  dolu:{name:'Pod Krocínkou',alt:['Pod Krocínkou','Krocínka'],to:'Vysočanská',kw:['českomoravsk','vysočansk','palmovk','libeň'],walk:6,run:3}
+  vlak:{name:'Praha-Vysočany',alt:['Praha-Vysočany','Praha - Vysočany'],to:'hlavní nádraží',kwOnly:true,via:'vršovic',direct:['vršovic','benešov','říčany','strančice','čerčany','strašnic','hostivař','uhříněves','krč','braník','vrané','dobříš','čerčany'],
+    kw:['hl.n','hlavní','masaryk','smíchov','vršovic','beroun','radotín','řevnic','rakovník','kladno','hostivař','strašnic','benešov'],walk:15,run:12,on:true},
+  nahoru:{name:'Klíčovská',alt:['Klíčovská'],to:'Prosek',kw:['prosek','novoborsk','letňan','střížkov','čakovic'],walk:8,run:5,on:true},
+  dolu:{name:'Pod Krocínkou',alt:['Pod Krocínkou','Krocínka'],to:'Vysočanská',kw:['českomoravsk','vysočansk','palmovk','libeň'],walk:6,run:3,on:true},
+  klicov:{name:'Ke Klíčovu',alt:['Ke Klíčovu'],to:'Vysočanská',kw:['českomoravsk','vysočansk','palmovk','libeň'],walk:12,run:8,on:false}
 };
 const API='https://api.golemio.cz/v2/pid/departureboards';
 const $=s=>document.querySelector(s);
@@ -129,6 +164,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('odj.'+k);return v==null?d:J
 
 let cfg=ls.get('cfg',{}), plat=ls.get('plat',{}), cache=ls.get('cache',{});
 const times=id=>({walk:+(cfg['w-'+id]||STOPS[id].walk),run:+(cfg['r-'+id]||STOPS[id].run)});
+const shown=id=>cfg['s-'+id]!=null?cfg['s-'+id]:STOPS[id].on;
 const key=()=>ls.get('key','');
 const low=s=>(s||'').toLocaleLowerCase('cs');
 
@@ -136,6 +172,69 @@ let cur=null, live={}, liveOk={}, timer=null, poll=null;
 
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id))}
 
+function conv(d){
+  const dt=d.departure_timestamp||{}, dl=d.delay||{};
+  return {t:Date.parse(dt.predicted||dt.scheduled),s:Date.parse(dt.scheduled||dt.predicted),
+    delay:dl.is_available?Math.round(dl.seconds!=null?dl.seconds/60:(dl.minutes||0)):null,
+    line:d.route&&d.route.short_name||'',head:d.trip&&d.trip.headsign||'',trip:d.trip&&d.trip.id||'',num:d.trip&&(d.trip.short_name||d.trip.trip_short_name)||''};
+}
+let via=ls.get('via',{}), trav=ls.get('trav',{});
+const hm=s=>{const m=/(\d+):(\d+)/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
+// jízdní doba Vysočany → hl. n. podle zastávek spoje
+function travelOf(trip,raw){
+  try{
+    const j=JSON.parse(raw), names={};
+    (j.stops||[]).forEach(s=>{const p=s.properties||s;names[p.stop_id]=low(p.stop_name)});
+    const st=(j.stop_times||j.stopTimes||[]).slice().sort((a,b)=>(a.stop_sequence||0)-(b.stop_sequence||0));
+    const nm=t=>low(t.stop_name||(t.stop&&(t.stop.stop_name||(t.stop.properties||{}).stop_name)))||names[t.stop_id]||'';
+    const a=st.findIndex(t=>nm(t).includes('vysočany'));
+    if(a<0) return;
+    const b=st.findIndex((t,i)=>i>a&&nm(t).includes('hl.n'));
+    if(b<0) return;
+    const m=hm(st[b].arrival_time||st[b].departure_time)-hm(st[a].departure_time||st[a].arrival_time);
+    if(m>=3&&m<=40){trav[trip]=m;ls.set('trav',trav)}
+  }catch(e){}
+}
+const tr=(x,def)=>trav[x.trip]||def;
+const TRAVEL=15, CHANGE=2; // náhradní jízdní doba, když ji nezjistím (raději víc), minut na přestup
+// k vlakům s přestupem najde navazující vlak přes Vršovice a nepotřebné vyřadí
+async function connect(s,list){
+  const dirs=list.filter(x=>x.direct===true);
+  const chg=list.filter(x=>x.direct!==true);
+  if(!chg.length) return dirs;
+  let hl=[];
+  try{
+    const r=await fetch(API+'?names[]='+encodeURIComponent('Praha hl.n.')+'&minutesAfter=180&limit=80&mode=departures&order=real',{headers:{'X-Access-Token':key()}});
+    if(r.ok){const j=await r.json();hl=(j.departures||[]).filter(d=>!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t)}
+  }catch(e){}
+  const first=Math.min(...chg.map(x=>x.t+tr(x,TRAVEL)*60000))+CHANGE*60000;
+  const cand=hl.filter(x=>x.t>=first).slice(0,14);
+  await Promise.all(cand.map(async x=>{x.direct=await direct(s,x,'hl.n')}));
+  const good=cand.filter(x=>x.direct===true);
+  const kept=[];
+  for(const x of chg){
+    const arr=x.t+tr(x,TRAVEL)*60000;
+    const c=good.find(g=>g.t>=arr+CHANGE*60000);
+    if(!c) continue;
+    if(dirs.some(d=>d.trip===c.trip)) continue;               // navazuje ten samý přímý vlak
+    if(dirs.some(d=>d.t>x.t&&d.t+tr(d,8)*60000<=c.t)) continue; // pozdější přímý stihne totéž
+    kept.push({...x,conn:c.t,cname:[c.line,c.num].filter(Boolean).join(' ')});
+  }
+  return dirs.concat(kept).sort((a,b)=>a.t-b.t);
+}
+// projede vlak Vršovicemi? nejdřív podle zastávek spoje, jinak podle cílové stanice
+async function direct(s,x,from='vysočany'){
+  const ck=x.trip+'|'+from;
+  if(x.trip&&via[ck]!=null&&(from!=='vysočany'||trav[x.trip])) return via[ck];
+  let r=null;
+  try{
+    const q=await fetch('https://api.golemio.cz/v2/gtfs/trips/'+encodeURIComponent(x.trip)+'?includeStops=true&includeStopTimes=true',{headers:{'X-Access-Token':key()}});
+    if(q.ok){const raw=await q.text();const txt=low(raw);if(from==='vysočany')travelOf(x.trip,raw);const i=txt.indexOf(from);if(i>=0)r=txt.indexOf(s.via,i)>i;}
+  }catch(e){}
+  if(r===null&&s.direct.some(w=>low(x.head).includes(w))) r=true;
+  if(x.trip&&r!==null){via[ck]=r;ls.set('via',via)}
+  return r;
+}
 async function fetchStop(id){
   const s=STOPS[id], k=key();
   if(!k) throw new Error('nokey');
@@ -149,19 +248,22 @@ async function fetchStop(id){
     if(j.departures&&j.departures.length){deps=j.departures;break}
   }
   if(!deps) return [];
+  if(s.kwOnly){
+    const list=deps.filter(d=>!(d.trip&&d.trip.is_canceled)&&s.kw.some(w=>low(d.trip&&d.trip.headsign).includes(w))).map(conv).filter(x=>!isNaN(x.t));
+    if(s.via){
+      await Promise.all(list.slice(0,8).map(async x=>{x.direct=await direct(s,x)}));
+      const out=await connect(s,list.slice(0,8));
+      cache[id]={at:Date.now(),list:out};ls.set('cache',cache);return out;
+    }
+    cache[id]={at:Date.now(),list};ls.set('cache',cache);return list;
+  }
   let p=plat[id];
   if(!p){
     const m=deps.find(d=>s.kw.some(w=>low(d.trip&&d.trip.headsign).includes(w)));
     if(m){p=m.stop.id;plat[id]=p;ls.set('plat',plat)}
     else{askPlatform(id,deps);return []}
   }
-  const list=deps.filter(d=>d.stop&&d.stop.id===p&&!(d.trip&&d.trip.is_canceled)).map(d=>{
-    const dt=d.departure_timestamp||{};
-    const dl=d.delay||{};
-    return {t:Date.parse(dt.predicted||dt.scheduled),s:Date.parse(dt.scheduled||dt.predicted),
-      delay:dl.is_available?Math.round(dl.seconds!=null?dl.seconds/60:(dl.minutes||0)):null,
-      line:d.route&&d.route.short_name||'',head:d.trip&&d.trip.headsign||''};
-  }).filter(x=>!isNaN(x.t));
+  const list=deps.filter(d=>d.stop&&d.stop.id===p&&!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t));
   cache[id]={at:Date.now(),list};ls.set('cache',cache);
   return list;
 }
@@ -183,7 +285,7 @@ function upcoming(id){
 function state(id,left){
   const t=times(id);
   if(left>=t.walk*60) return ['go','v klidu pěšky'];
-  if(left>=t.run*60) return ['run','poběž'];
+  if(left>=t.run*60) return ['run',STOPS[id].kwOnly?'přidej do kroku':'poběž'];
   return ['late','nestihneš'];
 }
 const col={go:'var(--go)',run:'var(--run)',late:'var(--late)'};
@@ -205,21 +307,25 @@ function render(){
   if(!cur) return;
   const det=$('#det'), list=upcoming(cur), u=list[0], n=list[1];
   const k=key();
-  if(!k){det.style.background='var(--off)';$('#big').textContent='–:––';$('#word').textContent='chybí klíč';$('#info').textContent='Doplň ho v nastavení.';$('#next').textContent='';$('#note').textContent='';return}
+  if(!k){det.style.background='var(--off)';$('#big').textContent='–:––';$('#word').textContent='chybí klíč';$('#info').textContent='Doplň ho v nastavení.';$('#next').textContent='';$('#note').textContent='';$('#tn').textContent='';return}
   if(!u){
     det.style.background='var(--off)';$('#big').textContent='–:––';
     $('#word').textContent=liveOk[cur]===undefined?'načítám':(liveOk[cur]==='badkey'?'špatný klíč':'nic nejede');
     $('#info').textContent=liveOk[cur]==='badkey'?'Zkontroluj klíč v nastavení.':(liveOk[cur]===true||liveOk[cur]===undefined?'':'Není spojení a nemám uložený jízdní řád.');
-    $('#next').textContent='';$('#note').textContent='';return;
+    $('#next').textContent='';$('#note').textContent='';$('#tn').textContent='';return;
   }
   const left=(u.t-Date.now())/1000, [st,w]=state(cur,left);
   det.style.background=col[st];
-  $('#big').textContent=fmt(left);
+  const bt=fmt(left);$('#big').textContent=bt;$('#big').classList.toggle('long',bt.length>4);
   $('#word').textContent=w;
-  let inf=u.line+' · '+u.head+' · '+hhmm(u.t);
+  const tag=x=>x.direct===true?'přímo do Vršovic':x.conn?'přestup na hlavním, dál v '+hhmm(x.conn)+(x.cname?' ('+x.cname+')':''):'';
+  const train=STOPS[cur].via;
+  let inf=(tag(u)?tag(u)+'\n':'')+(train?'':u.line+' · ')+u.head+' · '+hhmm(u.t);
+  $('#tn').textContent=train?[u.line,u.num].filter(Boolean).join(' · '):'';
   if(u.delay!=null&&u.delay>0) inf+=' · zpoždění\u00a0'+u.delay+'\u00a0min';
   $('#info').textContent=inf;
-  $('#next').textContent=n?'další '+hhmm(n.t)+' (za '+Math.max(0,Math.floor((n.t-Date.now())/60000))+' min)':'';
+  const nx=STOPS[cur].via?list.slice(1,3):(n?[n]:[]);
+  $('#next').textContent=nx.length?'další '+nx.map(x=>hhmm(x.t)+(STOPS[cur].via&&x.line?' '+x.line:'')+(STOPS[cur].via?(x.direct===true?' přímý':x.conn?' přestup':''):' (za '+Math.max(0,Math.floor((x.t-Date.now())/60000))+' min)')).join(' · '):'';
   $('#note').textContent=u.offline?'bez signálu – podle jízdního řádu, bez zpoždění':'';
 }
 
@@ -229,10 +335,15 @@ function open(id){
   clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)refresh(id)},20000);
   if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
 }
+function layout(){
+  let any=false;
+  for(const id in STOPS){const b=document.querySelector('[data-go="'+id+'"]');b.style.display=shown(id)?'':'none';any=any||shown(id)}
+  if(!any)document.querySelector('[data-go="dolu"]').style.display='';
+}
 function home(){
-  cur=null;clearInterval(poll);show('home');
+  cur=null;clearInterval(poll);layout();show('home');
   history.replaceState(null,'',location.pathname);
-  for(const id in STOPS) refresh(id);
+  for(const id in STOPS) if(shown(id)) refresh(id);
 }
 
 function askPlatform(id,deps){
@@ -253,7 +364,7 @@ function askPlatform(id,deps){
 
 function openSet(){
   $('#k').value=key();
-  for(const id in STOPS){const t=times(id);$('#w-'+id).value=t.walk;$('#r-'+id).value=t.run}
+  for(const id in STOPS){const t=times(id);$('#w-'+id).value=t.walk;$('#r-'+id).value=t.run;$('#s-'+id).checked=shown(id)}
   show('set');
 }
 
@@ -262,7 +373,7 @@ $('#back').onclick=home;
 $('#gear').onclick=openSet;
 $('#save').onclick=()=>{
   ls.set('key',$('#k').value.trim());
-  for(const id in STOPS){cfg['w-'+id]=+$('#w-'+id).value||STOPS[id].walk;cfg['r-'+id]=+$('#r-'+id).value||STOPS[id].run}
+  for(const id in STOPS){cfg['w-'+id]=+$('#w-'+id).value||STOPS[id].walk;cfg['r-'+id]=+$('#r-'+id).value||STOPS[id].run;cfg['s-'+id]=$('#s-'+id).checked}
   ls.set('cfg',cfg);liveOk={};home();
 };
 $('#reset').onclick=()=>{plat={};ls.set('plat',plat);$('#reset').textContent='Hotovo';};
