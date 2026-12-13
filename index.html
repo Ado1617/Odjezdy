@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Odjezdy</title>
+<meta name="theme-color" content="#161616">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Odjezdy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#161616;--ink:#f3f1ec;--dim:#a19d94;--go:#1d7a4c;--run:#e0780f;--late:#c4302b;--off:#3a3a3a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:600 17px/1.3 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr.on{display:flex}
+.num{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* domů: nahoře kopec, dole údolí */
+#home .stop{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 8vw;text-align:left;transition:background .3s}
+#home .stop:active{filter:brightness(1.25)}
+#up{background:#1e2422}
+#down{background:#262019;border-top:2px solid var(--bg)}
+.stop .arr{font-size:clamp(28px,9vw,44px);color:var(--dim);line-height:1}
+.stop .nm{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(46px,14vw,92px);line-height:.95;margin:.08em 0 .12em}
+.stop .to{font-size:clamp(18px,5vw,24px);color:var(--dim)}
+.stop .pv{margin-top:.9em;font-size:clamp(17px,4.6vw,22px);min-height:1.3em}
+.stop .pv b{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:.02em}
+#gear{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));font-size:14px;color:var(--dim);padding:12px}
+
+/* odpočet */
+#det{transition:background .4s;background:var(--off)}
+#det header{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+#back{font-size:34px;line-height:1;width:52px;height:52px}
+#det h2{font-size:20px;font-weight:600;opacity:.85}
+#det main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 5vw}
+#big{font-size:min(42vw,34vh);line-height:.82}
+#word{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(30px,9vw,54px);margin-top:.25em;text-transform:lowercase}
+#info{margin-top:1em;font-size:clamp(16px,4.4vw,20px);opacity:.88}
+#det footer{padding:0 20px 22px;text-align:center;font-size:clamp(16px,4.4vw,20px);opacity:.85;min-height:3.2em}
+#note{font-size:14px;opacity:.8;margin-top:.4em}
+
+/* nastavení a výběr směru */
+#set,#pick{background:var(--bg);overflow-y:auto;padding:20px max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left))}
+#set h1,#pick h1{font-family:"Barlow Condensed",sans-serif;font-size:38px;margin:10px 0 14px}
+#set p,#pick p{color:var(--dim);font-weight:500;max-width:34em;margin-bottom:14px}
+#set a{color:var(--ink)}
+label{display:block;margin:18px 0 6px}
+input{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;border:1px solid #555;background:#202020;color:var(--ink);border-radius:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>div{flex:1 1 140px}
+.row input{width:100%}
+.btn{display:inline-block;margin-top:22px;padding:14px 22px;background:var(--ink);color:var(--bg);border-radius:4px;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid #555;margin-left:8px}
+#pick .opt{display:block;width:100%;max-width:34em;text-align:left;padding:16px;margin-bottom:10px;border:1px solid #555;border-radius:4px}
+#pick .opt small{display:block;color:var(--dim);font-weight:500;margin-top:4px}
+</style>
+</head>
+<body>
+
+<section id="home" class="scr on">
+  <button class="stop" id="up" data-go="nahoru">
+    <span class="arr">↑ do kopce</span>
+    <span class="nm">Klíčovská</span>
+    <span class="to">směr Prosek</span>
+    <span class="pv" id="pv-nahoru"></span>
+  </button>
+  <button class="stop" id="down" data-go="dolu">
+    <span class="arr">↓ z kopce</span>
+    <span class="nm">Pod Krocínkou</span>
+    <span class="to">směr Vysočanská</span>
+    <span class="pv" id="pv-dolu"></span>
+  </button>
+  <button id="gear">nastavení</button>
+</section>
+
+<section id="det" class="scr">
+  <header><button id="back" aria-label="Zpět">←</button><h2 id="dname"></h2></header>
+  <main>
+    <div id="big" class="num">–:––</div>
+    <div id="word"></div>
+    <div id="info"></div>
+  </main>
+  <footer><div id="next"></div><div id="note"></div></footer>
+</section>
+
+<section id="set" class="scr">
+  <h1>Nastavení</h1>
+  <p>Živé odjezdy jdou z otevřených dat pražské dopravy (Golemio). Potřebují bezplatný klíč: zaregistruj se na <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>, vygeneruj klíč a vlož ho sem. Na každém telefonu jednou.</p>
+  <label for="k">Klíč k Golemiu</label>
+  <input id="k" autocomplete="off" spellcheck="false" placeholder="dlouhý řetězec znaků">
+  <p style="margin-top:22px">Kolik minut ti trvá cesta na zastávku. Podle toho se mění barva.</p>
+  <div class="row">
+    <div><label for="w-dolu">Pod Krocínkou pěšky</label><input id="w-dolu" type="number" inputmode="numeric" min="1" max="30"></div>
+    <div><label for="r-dolu">Pod Krocínkou během</label><input id="r-dolu" type="number" inputmode="numeric" min="1" max="30"></div>
+  </div>
+  <div class="row">
+    <div><label for="w-nahoru">Klíčovská pěšky</label><input id="w-nahoru" type="number" inputmode="numeric" min="1" max="30"></div>
+    <div><label for="r-nahoru">Klíčovská během</label><input id="r-nahoru" type="number" inputmode="numeric" min="1" max="30"></div>
+  </div>
+  <button class="btn" id="save">Uložit</button><button class="btn ghost" id="reset">Znovu určit směry</button>
+</section>
+
+<section id="pick" class="scr">
+  <h1 id="ptitle">Který směr?</h1>
+  <p>Nepoznal jsem, který nástupiště jede tvým směrem. Vyber ho jednou, příště už to bude vědět.</p>
+  <div id="opts"></div>
+</section>
+
+<script>
+{
+const STOPS={
+  nahoru:{name:'Klíčovská',alt:['Klíčovská'],to:'Prosek',kw:['prosek','novoborsk','letňan','střížkov','čakovic'],walk:8,run:5},
+  dolu:{name:'Pod Krocínkou',alt:['Pod Krocínkou','Krocínka'],to:'Vysočanská',kw:['českomoravsk','vysočansk','palmovk','libeň'],walk:6,run:3}
+};
+const API='https://api.golemio.cz/v2/pid/departureboards';
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=localStorage.getItem('odj.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set(k,v){try{localStorage.setItem('odj.'+k,JSON.stringify(v))}catch(e){}}};
+
+let cfg=ls.get('cfg',{}), plat=ls.get('plat',{}), cache=ls.get('cache',{});
+const times=id=>({walk:+(cfg['w-'+id]||STOPS[id].walk),run:+(cfg['r-'+id]||STOPS[id].run)});
+const key=()=>ls.get('key','');
+const low=s=>(s||'').toLocaleLowerCase('cs');
+
+let cur=null, live={}, liveOk={}, timer=null, poll=null;
+
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id))}
+
+async function fetchStop(id){
+  const s=STOPS[id], k=key();
+  if(!k) throw new Error('nokey');
+  let deps=null;
+  for(const n of s.alt){
+    const u=API+'?names[]='+encodeURIComponent(n)+'&minutesAfter=360&limit=60&mode=departures&order=real';
+    const r=await fetch(u,{headers:{'X-Access-Token':k}});
+    if(r.status===401||r.status===403) throw new Error('badkey');
+    if(!r.ok) continue;
+    const j=await r.json();
+    if(j.departures&&j.departures.length){deps=j.departures;break}
+  }
+  if(!deps) return [];
+  let p=plat[id];
+  if(!p){
+    const m=deps.find(d=>s.kw.some(w=>low(d.trip&&d.trip.headsign).includes(w)));
+    if(m){p=m.stop.id;plat[id]=p;ls.set('plat',plat)}
+    else{askPlatform(id,deps);return []}
+  }
+  const list=deps.filter(d=>d.stop&&d.stop.id===p&&!(d.trip&&d.trip.is_canceled)).map(d=>{
+    const dt=d.departure_timestamp||{};
+    const dl=d.delay||{};
+    return {t:Date.parse(dt.predicted||dt.scheduled),s:Date.parse(dt.scheduled||dt.predicted),
+      delay:dl.is_available?Math.round(dl.seconds!=null?dl.seconds/60:(dl.minutes||0)):null,
+      line:d.route&&d.route.short_name||'',head:d.trip&&d.trip.headsign||''};
+  }).filter(x=>!isNaN(x.t));
+  cache[id]={at:Date.now(),list};ls.set('cache',cache);
+  return list;
+}
+
+async function refresh(id){
+  try{live[id]=await fetchStop(id);liveOk[id]=true}
+  catch(e){liveOk[id]=e.message;}
+  render();
+}
+
+function upcoming(id){
+  const now=Date.now();
+  if(liveOk[id]===true) return live[id].filter(x=>x.t>now-5000);
+  // bez spojení: poslední uložené odjezdy podle jízdního řádu
+  const c=cache[id];
+  return c?c.list.map(x=>({...x,t:x.s,delay:null,offline:true})).filter(x=>x.t>now-5000):[];
+}
+
+function state(id,left){
+  const t=times(id);
+  if(left>=t.walk*60) return ['go','v klidu pěšky'];
+  if(left>=t.run*60) return ['run','poběž'];
+  return ['late','nestihneš'];
+}
+const col={go:'var(--go)',run:'var(--run)',late:'var(--late)'};
+function fmt(sec){
+  sec=Math.max(0,Math.floor(sec));
+  if(sec>=3600) return Math.floor(sec/3600)+' h '+String(Math.floor(sec%3600/60)).padStart(2,'0');
+  return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+}
+const hhmm=ms=>new Date(ms).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
+
+function render(){
+  for(const id in STOPS){
+    const el=$('#pv-'+id), u=upcoming(id)[0];
+    if(!key()){el.textContent='';continue}
+    if(!u){el.textContent=liveOk[id]===undefined?'':'';continue}
+    const left=(u.t-Date.now())/1000, [st]=state(id,left);
+    el.innerHTML='<b style="background:'+col[st]+'"></b>'+(left<60?'teď':'za '+Math.floor(left/60)+' min')+' · '+hhmm(u.t);
+  }
+  if(!cur) return;
+  const det=$('#det'), list=upcoming(cur), u=list[0], n=list[1];
+  const k=key();
+  if(!k){det.style.background='var(--off)';$('#big').textContent='–:––';$('#word').textContent='chybí klíč';$('#info').textContent='Doplň ho v nastavení.';$('#next').textContent='';$('#note').textContent='';return}
+  if(!u){
+    det.style.background='var(--off)';$('#big').textContent='–:––';
+    $('#word').textContent=liveOk[cur]===undefined?'načítám':(liveOk[cur]==='badkey'?'špatný klíč':'nic nejede');
+    $('#info').textContent=liveOk[cur]==='badkey'?'Zkontroluj klíč v nastavení.':(liveOk[cur]===true||liveOk[cur]===undefined?'':'Není spojení a nemám uložený jízdní řád.');
+    $('#next').textContent='';$('#note').textContent='';return;
+  }
+  const left=(u.t-Date.now())/1000, [st,w]=state(cur,left);
+  det.style.background=col[st];
+  $('#big').textContent=fmt(left);
+  $('#word').textContent=w;
+  let inf=u.line+' · '+u.head+' · '+hhmm(u.t);
+  if(u.delay!=null&&u.delay>0) inf+=' · zpoždění\u00a0'+u.delay+'\u00a0min';
+  $('#info').textContent=inf;
+  $('#next').textContent=n?'další '+hhmm(n.t)+' (za '+Math.max(0,Math.floor((n.t-Date.now())/60000))+' min)':'';
+  $('#note').textContent=u.offline?'bez signálu – podle jízdního řádu, bez zpoždění':'';
+}
+
+function open(id){
+  cur=id;$('#dname').textContent=STOPS[id].name+' → '+STOPS[id].to;
+  show('det');render();refresh(id);
+  clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)refresh(id)},20000);
+  if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+}
+function home(){
+  cur=null;clearInterval(poll);show('home');
+  history.replaceState(null,'',location.pathname);
+  for(const id in STOPS) refresh(id);
+}
+
+function askPlatform(id,deps){
+  const g={};
+  deps.forEach(d=>{const p=d.stop.id;(g[p]=g[p]||new Set()).add((d.route.short_name||'')+' '+(d.trip.headsign||''))});
+  $('#ptitle').textContent=STOPS[id].name+': kterým směrem na '+STOPS[id].to+'?';
+  $('#opts').innerHTML='';
+  Object.keys(g).forEach(p=>{
+    const b=document.createElement('button');b.className='opt';
+    const t=document.createElement('span');t.textContent=[...g[p]].slice(0,3).join(', ');
+    const sm=document.createElement('small');sm.textContent='nástupiště '+p;
+    b.append(t,sm);
+    b.onclick=()=>{plat[id]=p;ls.set('plat',plat);open(id)};
+    $('#opts').append(b);
+  });
+  clearInterval(poll);show('pick');
+}
+
+function openSet(){
+  $('#k').value=key();
+  for(const id in STOPS){const t=times(id);$('#w-'+id).value=t.walk;$('#r-'+id).value=t.run}
+  show('set');
+}
+
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
+$('#back').onclick=home;
+$('#gear').onclick=openSet;
+$('#save').onclick=()=>{
+  ls.set('key',$('#k').value.trim());
+  for(const id in STOPS){cfg['w-'+id]=+$('#w-'+id).value||STOPS[id].walk;cfg['r-'+id]=+$('#r-'+id).value||STOPS[id].run}
+  ls.set('cfg',cfg);liveOk={};home();
+};
+$('#reset').onclick=()=>{plat={};ls.set('plat',plat);$('#reset').textContent='Hotovo';};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){cur?refresh(cur):home()}});
+
+timer=setInterval(render,250);
+const h=location.hash.slice(1);
+if(STOPS[h]) open(h); else if(!key()) openSet(); else home();
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
