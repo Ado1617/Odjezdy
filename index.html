@@ -120,6 +120,10 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
   <label class="chk"><input type="checkbox" id="gps"> <span data-t="gpsL"></span></label>
   <p data-t="gpsP"></p>
   <button class="btn" id="save" data-t="save"></button><button class="btn ghost" id="reset" data-t="reset"></button>
+  <p id="ver" style="margin-top:28px"></p>
+  <h3>Diagnostika</h3>
+  <button class="btn ghost" id="dg" style="margin-left:0">Zobrazit</button> <button class="btn ghost" id="dgc">Kopírovat</button>
+  <pre id="dgo" style="white-space:pre-wrap;font:12px/1.4 monospace;color:#cfcac0;margin-top:12px;max-width:34em"></pre>
 </section>
 
 <section id="pick" class="scr">
@@ -130,6 +134,7 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
 
 <script>
 {
+const VERSION='2.4', RELEASED='14. 12. 2026';
 const ROUTES={"vlak":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097],[50.112657,14.505016],[50.112646,14.504468],[50.112634,14.503804],[50.112634,14.503426],[50.112628,14.502527],[50.11226,14.502527],[50.112231,14.502169],[50.112156,14.501234],[50.112139,14.500992],[50.112127,14.500919],[50.11211,14.500857],[50.112081,14.500794],[50.112046,14.500758],[50.111966,14.500686],[50.111857,14.500632],[50.111828,14.500381],[50.111885,14.500363],[50.111989,14.499347],[50.112075,14.499311],[50.112237,14.499303],[50.112392,14.499267],[50.112392,14.499105],[50.11237,14.497946],[50.11237,14.497865]],"nahoru":[[50.114973,14.509615],[50.114973,14.509884],[50.115232,14.51019],[50.115284,14.509884],[50.11529,14.50984],[50.115307,14.509741],[50.115365,14.509634],[50.115365,14.509534],[50.115537,14.509534],[50.115618,14.509525],[50.115664,14.509517],[50.115653,14.509284],[50.115641,14.508932],[50.11563,14.508303],[50.11563,14.508106],[50.116281,14.508169],[50.116592,14.508179],[50.116833,14.50816],[50.117053,14.508106],[50.117277,14.508007],[50.117346,14.508035]],"dolu":[[50.115147,14.509642],[50.11516,14.510052],[50.115227,14.510121],[50.115147,14.51014],[50.114246,14.509018],[50.11417,14.509555],[50.114063,14.509966],[50.113987,14.51016],[50.11408,14.510488],[50.114017,14.51124],[50.114014,14.511275]],"klicov":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097]]};
 const HOME=[50.1151072,14.5095439], HOME_R=70, FAR=2000, DETOUR=1.3;
 
@@ -151,7 +156,7 @@ cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky
  offline:'bez signálu – podle jízdního řádu, bez zpoždění',nothing:'nic nejede',loading:'načítám',badkey:'špatný klíč',nokey:'chybí klíč',
  addKey:'Doplň ho v nastavení.',checkKey:'Zkontroluj klíč v nastavení.',noData:'Není spojení a nemám uložený jízdní řád.',
  next:'další',direct:'přímo do Vršovic',change:'přestup na hlavním, dál v {t}',dShort:'přímý',cShort:'přestup',track:'kolej',trackOther:'kolej {k}!',
- posHome:'poloha: doma',posWay:'poloha: na cestě, zbývá asi {m} min chůze',posOff:'poloha: mimo trasu, počítám vzdušnou čarou',posFar:'jsi příliš daleko',
+ posHome:'poloha: doma',posWay:'poloha: na cestě, zbývá asi {m} min chůze',posOff:'poloha: mimo trasu, počítám vzdušnou čarou',posFar:'jsi příliš daleko',ver:'Verze',rel:'vydáno',
  setTitle:'Nastavení',langH:'Jazyk',keyH:'Klíč k živým datům',
  keyP:'Odjezdy jdou z otevřených dat pražské dopravy (Golemio). Bezplatný klíč získáš na <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Na každém telefonu jednou.',
  stopsH:'Zastávky',stopsP:'Zaškrtnuté se ukazují na úvodní obrazovce. Šipkami změníš pořadí.',
@@ -165,7 +170,7 @@ pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej 
  offline:'brak sygnału – wg rozkładu, bez opóźnień',nothing:'nic nie jedzie',loading:'wczytuję',badkey:'zły klucz',nokey:'brak klucza',
  addKey:'Uzupełnij go w ustawieniach.',checkKey:'Sprawdź klucz w ustawieniach.',noData:'Brak połączenia i zapisanego rozkładu.',
  next:'następne',direct:'bezpośrednio do Vršovic',change:'przesiadka na głównym, dalej o {t}',dShort:'bezpośredni',cShort:'przesiadka',track:'tor',trackOther:'tor {k}!',
- posHome:'pozycja: w domu',posWay:'pozycja: w drodze, zostało ok. {m} min marszu',posOff:'pozycja: poza trasą, liczę w linii prostej',posFar:'jesteś za daleko',
+ posHome:'pozycja: w domu',posWay:'pozycja: w drodze, zostało ok. {m} min marszu',posOff:'pozycja: poza trasą, liczę w linii prostej',posFar:'jesteś za daleko',ver:'Wersja',rel:'wydana',
  setTitle:'Ustawienia',langH:'Język',keyH:'Klucz do danych na żywo',
  keyP:'Odjazdy pochodzą z otwartych danych praskiej komunikacji (Golemio). Darmowy klucz: <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Raz na każdym telefonie.',
  stopsH:'Przystanki',stopsP:'Zaznaczone widać na ekranie głównym. Strzałkami zmienisz kolejność.',
@@ -179,7 +184,7 @@ en:{arr:{train:'train',up:'↑ uphill',down:'↓ downhill',far:'↓ further on f
  offline:'no signal – timetable only, no delays',nothing:'nothing running',loading:'loading',badkey:'wrong key',nokey:'no key',
  addKey:'Add it in settings.',checkKey:'Check the key in settings.',noData:'No connection and no saved timetable.',
  next:'next',direct:'direct to Vršovice',change:'change at main station, onward at {t}',dShort:'direct',cShort:'change',track:'track',trackOther:'track {k}!',
- posHome:'location: at home',posWay:'location: on the way, about {m} min walk left',posOff:'location: off route, using straight line',posFar:'you are too far away',
+ posHome:'location: at home',posWay:'location: on the way, about {m} min walk left',posOff:'location: off route, using straight line',posFar:'you are too far away',ver:'Version',rel:'released',
  setTitle:'Settings',langH:'Language',keyH:'Live data key',
  keyP:'Departures come from Prague transport open data (Golemio). Get a free key at <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Once per phone.',
  stopsH:'Stops',stopsP:'Ticked stops show on the home screen. Use the arrows to reorder.',
@@ -193,10 +198,13 @@ en:{arr:{train:'train',up:'↑ uphill',down:'↓ downhill',far:'↓ further on f
 const API='https://api.golemio.cz/v2/pid/departureboards';
 // všechny dotazy jdou frontou po jednom, aby Golemio neodmítalo (limit počtu dotazů)
 let qTail=Promise.resolve(), pauseUntil=0;
+const diag={log:[]};
+const dlog=s=>{diag.log.push(new Date().toLocaleTimeString('cs-CZ')+' '+s);if(diag.log.length>60)diag.log.shift()};
 function gfetch(url){
   const run=async()=>{
     const w=pauseUntil-Date.now(); if(w>0) await new Promise(r=>setTimeout(r,w));
     const r=await fetch(url,{headers:{'X-Access-Token':key()},cache:'no-store'});
+    dlog(r.status+' '+url.replace('https://api.golemio.cz/v2/','').slice(0,90));
     if(r.status===429){pauseUntil=Date.now()+((+r.headers.get('retry-after')||10)*1000)}
     await new Promise(r=>setTimeout(r,250));
     return r;
@@ -209,6 +217,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('odj.'+k);return v==null?d:J
           set(k,v){try{localStorage.setItem('odj.'+k,JSON.stringify(v))}catch(e){}}};
 const low=s=>(s||'').toLocaleLowerCase('cs');
 
+let passHl=ls.get('passHl',{});
 let cfg=ls.get('cfg',{}), plat=ls.get('plat',{}), cache=ls.get('cache',{}), via=ls.get('via',{}), trav=ls.get('trav',{});
 const lang=()=>T[cfg.lang]?cfg.lang:'cs';
 const L=()=>T[lang()];
@@ -262,7 +271,9 @@ async function direct(s,x,from='vysočany'){
     const q=await gfetch('https://api.golemio.cz/v2/gtfs/trips/'+encodeURIComponent(x.trip)+'?includeStops=true&includeStopTimes=true');
     if(q.ok){const raw=await q.text();if(from==='vysočany')travelOf(x.trip,raw);
       const seq=stopSeq(raw);
-      if(seq){const i=seq.findIndex(n=>n.includes(from));if(i>=0)r=seq.slice(i+1).some(n=>n.includes(s.via))}
+      if(from==='vysočany'){diag.trip=diag.trip||{};diag.trip[x.trip]=seq?seq.slice(0,12).join(' | '):'(nečitelné) '+raw.slice(0,160)}
+      if(seq){const i=seq.findIndex(n=>n.includes(from));if(i>=0){r=seq.slice(i+1).some(n=>n.includes(s.via));
+        if(from==='vysočany'){passHl[x.trip]=seq.slice(i+1).some(n=>n.includes('hl.n'));ls.set('passHl',passHl)}}}
       else{const txt=low(raw),i=txt.indexOf(from);if(i>=0)r=txt.indexOf(s.via,i)>i}}
   }catch(e){}
   if(r===null&&s.direct.some(w=>low(x.head).includes(w))) r=true;
@@ -271,7 +282,7 @@ async function direct(s,x,from='vysočany'){
 }
 const TRAVEL=15, CHANGE=2;
 async function connect(s,list){
-  const dirs=list.filter(x=>x.direct===true), chg=list.filter(x=>x.direct!==true);
+  const dirs=list.filter(x=>x.direct===true), chg=list.filter(x=>x.direct!==true&&passHl[x.trip]!==false);
   if(!chg.length) return dirs;
   let hl=[];
   try{
@@ -279,7 +290,9 @@ async function connect(s,list){
     if(r.ok){const j=await r.json();hl=(j.departures||[]).filter(d=>!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t)}
   }catch(e){}
   const first=Math.min(...chg.map(x=>x.t+tr(x,TRAVEL)*60000))+CHANGE*60000;
-  const cand=hl.filter(x=>x.t>=first).slice(0,8);
+  const viaDest=s.direct.concat(['tábor','budějovic','votic','zahradní','olbramovic']);
+  const cand=hl.filter(x=>x.t>=first&&viaDest.some(w=>low(x.head).includes(w))).slice(0,6);
+  diag.hl=hl.length+' odjezdů z hl.n., kandidátů '+cand.length+': '+cand.map(x=>x.line+' '+x.head).join(', ');
   for(const x of cand) x.direct=await direct(s,x,'hl.n');
   const good=cand.filter(x=>x.direct===true), kept=[];
   for(const x of chg){
@@ -303,13 +316,17 @@ async function fetchStop(id){
     const j=await r.json();
     if(j.departures&&j.departures.length){deps=j.departures;break}
   }
-  if(!deps) return [];
+  if(!deps){diag.vys='žádné odjezdy pro '+s.alt.join(' / ');return []}
   let list;
   if(s.kwOnly){
     list=deps.filter(d=>!(d.trip&&d.trip.is_canceled)&&s.kw.some(w=>low(d.trip&&d.trip.headsign).includes(w))).map(conv).filter(x=>!isNaN(x.t));
+    diag.vys=deps.length+' odjezdů, směr centrum '+list.length+': '+list.slice(0,8).map(x=>x.line+' '+x.head+' k.'+x.plat).join(', ');
     list=list.slice(0,5);
     for(const x of list) x.direct=await direct(s,x);
+    diag.dir=list.map(x=>x.line+' '+x.head+'='+x.direct+(trav[x.trip]?' ('+trav[x.trip]+' min)':'')).join(', ');
+    const all=list;
     list=await connect(s,list);
+    if(!list.length&&all.length) list=all.map(x=>({...x,direct:null}));   // záloha: radši ukázat vše než „nic nejede“
   }else{
     let p=plat[id];
     if(!p){
@@ -485,6 +502,7 @@ function texts(){
   document.documentElement.lang=lang();
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=L()[e.dataset.t]});
   $('#keyP').innerHTML=L().keyP;
+  $('#ver').textContent=L().ver+' '+VERSION+' · '+L().rel+' '+RELEASED;
 }
 function openSet(){
   draft={lang:lang(),order:order(),show:{},w:{},r:{}};
@@ -533,6 +551,9 @@ $('#save').onclick=()=>{
   if(history.state&&history.state.scr==='set'&&history.length>1) history.back(); else {history.replaceState({scr:'home'},'',location.pathname);enter('home')}
 };
 $('#reset').onclick=()=>{plat={};ls.set('plat',plat);via={};ls.set('via',via);$('#reset').textContent=T[draft.lang].resetDone};
+const dtext=()=>['verze '+VERSION+' ('+RELEASED+')','vlak: '+(diag.vys||'-'),'směr: '+(diag.dir||'-'),'hl.n.: '+(diag.hl||'-'),'trasy: '+JSON.stringify(diag.trip||{}),'---',...diag.log].join('\n');
+$('#dg').onclick=()=>{$('#dgo').textContent=dtext()};
+$('#dgc').onclick=()=>{try{navigator.clipboard.writeText(dtext());$('#dgc').textContent='Zkopírováno'}catch(e){}};
 $('#back').onclick=()=>history.back();
 $('#gear').onclick=()=>go('set');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGps();else{startGps();cur?refresh(cur):enter('home')}});
