@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="logo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
 :root{--bg:#161616;--ink:#f3f1ec;--dim:#a19d94;--off:#3a3a3a;--hot:#ffe14d;--field:#202020;--bd:#555;--rule:#2c2c2c}
 :root[data-theme=light]{--bg:#f4f2ed;--ink:#1b1b1b;--dim:#6a655c;--field:#fff;--bd:#b9b4aa;--rule:#dcd8d0}
@@ -47,6 +47,13 @@ s{opacity:.6;text-decoration-thickness:2px}
 #det header{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
 #back{font-size:34px;line-height:1;width:52px;height:52px;flex:none}
 #det h2{font-size:19px;font-weight:600;opacity:.85}
+#wx{display:none;align-items:center;justify-content:center;gap:.6em;margin:6px 16px 0;padding:.45em .8em;border-radius:6px;background:rgba(0,0,0,.2);font-size:clamp(15px,4.2vw,18px)}
+#wx.on{display:flex}
+#wx svg{width:2.1em;height:2.1em;flex:none}
+#wx b{font-family:"Barlow Condensed",sans-serif;font-size:1.5em;white-space:nowrap}
+#wx span{white-space:nowrap}
+#wx{flex-wrap:wrap;row-gap:.3em}
+#wx .warn{background:var(--hot);color:#161616;padding:0 .35em;border-radius:3px}
 #det main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 5vw}
 #big{font-size:min(42vw,32vh);line-height:.82}
 #big.long{font-size:min(30vw,28vh)}
@@ -54,6 +61,7 @@ s{opacity:.6;text-decoration-thickness:2px}
 #badge{margin-top:.6em;font-size:clamp(17px,4.8vw,22px);padding:.25em .7em;border-radius:3px}
 #badge.late{background:var(--hot);color:#161616}
 #badge.ok{opacity:.85}
+#badge.nolive{background:rgba(0,0,0,.28);opacity:.9}
 #info{white-space:pre-line;margin-top:.8em;font-size:clamp(16px,4.4vw,20px);opacity:.92}
 #tn{font-size:14px;opacity:.8;margin-top:.5em}
 #tn b{display:inline-block;font-size:clamp(20px,6vw,28px);background:var(--hot);color:#161616;padding:.1em .5em;border-radius:3px;margin-top:.3em}
@@ -103,6 +111,7 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
 
 <section id="det" class="scr">
   <header><button id="back" aria-label="Zpět">←</button><h2 id="dname"></h2></header>
+  <div id="wx"></div>
   <main>
     <div id="big" class="num">–:––</div>
     <div id="word"></div>
@@ -146,9 +155,9 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
 
 <script>
 {
-const VERSION='2.7', RELEASED='14. 12. 2026';
+const VERSION='2.9', RELEASED='14. 12. 2026';
 const ROUTES={"vlak":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097],[50.112657,14.505016],[50.112646,14.504468],[50.112634,14.503804],[50.112634,14.503426],[50.112628,14.502527],[50.11226,14.502527],[50.112231,14.502169],[50.112156,14.501234],[50.112139,14.500992],[50.112127,14.500919],[50.11211,14.500857],[50.112081,14.500794],[50.112046,14.500758],[50.111966,14.500686],[50.111857,14.500632],[50.111828,14.500381],[50.111885,14.500363],[50.111989,14.499347],[50.112075,14.499311],[50.112237,14.499303],[50.112392,14.499267],[50.112392,14.499105],[50.11237,14.497946],[50.11237,14.497865]],"nahoru":[[50.114973,14.509615],[50.114973,14.509884],[50.115232,14.51019],[50.115284,14.509884],[50.11529,14.50984],[50.115307,14.509741],[50.115365,14.509634],[50.115365,14.509534],[50.115537,14.509534],[50.115618,14.509525],[50.115664,14.509517],[50.115653,14.509284],[50.115641,14.508932],[50.11563,14.508303],[50.11563,14.508106],[50.116281,14.508169],[50.116592,14.508179],[50.116833,14.50816],[50.117053,14.508106],[50.117277,14.508007],[50.117346,14.508035]],"dolu":[[50.115147,14.509642],[50.11516,14.510052],[50.115227,14.510121],[50.115147,14.51014],[50.114246,14.509018],[50.11417,14.509555],[50.114063,14.509966],[50.113987,14.51016],[50.11408,14.510488],[50.114017,14.51124],[50.114014,14.511275]],"klicov":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097]]};
-const HOME=[50.1151072,14.5095439], HOME_R=70, FAR=2000, DETOUR=1.3;
+const HOME=[50.1151072,14.5095439], HOME_R=70, FAR=2000, DETOUR=1.3, AT_STOP=40;
 
 const STOPS={
   vlak:{name:'Vysočany',full:'Praha-Vysočany',alt:['Praha-Vysočany','Praha - Vysočany'],to:'hl',train:true,kwOnly:true,via:'vršovic',
@@ -164,7 +173,8 @@ const SHADES=['#135e3a','#23824f','#5b9a2c','#cf9216','#e2700f','#c9471a','#a822
 
 const T={
 cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky'},dir:'směr',hl:'hlavní nádraží',
- in:'za',min:'min',now:'teď',gear:'nastavení',incl:'vč. zpoždění +{d} min',ontime:'zatím včas',dataFrom:'data z {t}',
+ in:'za',min:'min',now:'teď',gear:'nastavení',incl:'vč. zpoždění +{d} min',ontime:'zatím včas',wxFeels:'pocitově {f} °C',wxRain:'déšť do hodiny ({p} %)',wxIce:'pozor, náledí',wxWind:'silný vítr',noLive:'bez aktuálních dat',notFound:'zastávka nenalezena',atStop:'jsi na zastávce',unverified:'přípoj neověřen',
+ sayTrain:[['rychlou chůzí','svižně, bez zastavení','tkaničky počkají'],['teď hodně rychle!','nejrychlejší chůzí!','ani krok jinam než vpřed!']],dataFrom:'data z {t}',
  offline:'bez signálu – podle jízdního řádu, bez zpoždění',nothing:'nic nejede',loading:'načítám',badkey:'špatný klíč',nokey:'chybí klíč',
  addKey:'Doplň ho v nastavení.',checkKey:'Zkontroluj klíč v nastavení.',noData:'Není spojení a nemám uložený jízdní řád.',
  next:'další',nextH:'další spoje',direct:'přímo do Vršovic',change:'přestup na hlavním, dál v {t}',dShort:'přímý',cShort:'přestup',track:'kolej',trackOther:'kolej {k}!',
@@ -178,7 +188,8 @@ cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky
  say:[['stihneš i kafe','klidně si ještě zavaž tkaničky','autobus počká na tebe, ne ty na něj'],['v klidu pěšky','procházkovým tempem','žádný stres'],['jdi a nezastavuj','tak akorát','bez zastávky u schránky'],['přidej do kroku','svižně, prosím','tkaničky si zavážeš později'],['klusem, poklusem','hop, hop, hop','už ne procházka'],['poběž!','teď nebo nikdy!','dneska bez rozcvičky!'],['nestihneš, další v {t}','tenhle ujel, příští v {t}','dýchej, další jede v {t}']],
  lost:'nestihneš'},
 pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej pieszo'},dir:'kierunek',hl:'Dworzec Główny',
- in:'za',min:'min',now:'teraz',gear:'ustawienia',incl:'z opóźnieniem +{d} min',ontime:'na razie punktualnie',dataFrom:'dane z {t}',
+ in:'za',min:'min',now:'teraz',gear:'ustawienia',incl:'z opóźnieniem +{d} min',ontime:'na razie punktualnie',wxFeels:'odczuwalna {f} °C',wxRain:'deszcz w ciągu godziny ({p} %)',wxIce:'uwaga, gołoledź',wxWind:'silny wiatr',noLive:'brak aktualnych danych',notFound:'nie znaleziono przystanku',atStop:'jesteś na przystanku',unverified:'przesiadka niepotwierdzona',
+ sayTrain:[['szybkim krokiem','żwawo, bez zatrzymywania','sznurówki poczekają'],['teraz bardzo szybko!','najszybszym krokiem!','ani kroku w bok, tylko naprzód!']],dataFrom:'dane z {t}',
  offline:'brak sygnału – wg rozkładu, bez opóźnień',nothing:'nic nie jedzie',loading:'wczytuję',badkey:'zły klucz',nokey:'brak klucza',
  addKey:'Uzupełnij go w ustawieniach.',checkKey:'Sprawdź klucz w ustawieniach.',noData:'Brak połączenia i zapisanego rozkładu.',
  next:'następne',nextH:'kolejne połączenia',direct:'bezpośrednio do Vršovic',change:'przesiadka na głównym, dalej o {t}',dShort:'bezpośredni',cShort:'przesiadka',track:'tor',trackOther:'tor {k}!',
@@ -192,7 +203,8 @@ pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej 
  say:[['zdążysz nawet na kawę','spokojnie, zawiąż jeszcze sznurówki','to autobus czeka na ciebie, nie ty na niego'],['spokojnie, spacerkiem','tempem spacerowym','zero stresu'],['idź i się nie zatrzymuj','w sam raz','bez postoju przy skrzynce'],['przyspiesz kroku','żwawo, proszę','sznurówki zawiążesz później'],['truchtem','hop, hop, hop','to już nie spacer'],['biegnij!','teraz albo nigdy!','dziś bez rozgrzewki!'],['nie zdążysz, następny o {t}','ten odjechał, kolejny o {t}','oddychaj, następny o {t}']],
  lost:'nie zdążysz'},
 en:{arr:{train:'train',up:'↑ uphill',down:'↓ downhill',far:'↓ further on foot'},dir:'towards',hl:'main station',
- in:'in',min:'min',now:'now',gear:'settings',incl:'incl. delay +{d} min',ontime:'on time so far',dataFrom:'data from {t}',
+ in:'in',min:'min',now:'now',gear:'settings',incl:'incl. delay +{d} min',ontime:'on time so far',wxFeels:'feels like {f} °C',wxRain:'rain within an hour ({p} %)',wxIce:'watch out, ice',wxWind:'strong wind',noLive:'no live data',notFound:'stop not found',atStop:'you are at the stop',unverified:'connection not verified',
+ sayTrain:[['brisk walk','briskly, no stopping','shoelaces can wait'],['very fast now!','your fastest walk!','no step but forward!']],dataFrom:'data from {t}',
  offline:'no signal – timetable only, no delays',nothing:'nothing running',loading:'loading',badkey:'wrong key',nokey:'no key',
  addKey:'Add it in settings.',checkKey:'Check the key in settings.',noData:'No connection and no saved timetable.',
  next:'next',nextH:'next departures',direct:'direct to Vršovice',change:'change at main station, onward at {t}',dShort:'direct',cShort:'change',track:'track',trackOther:'track {k}!',
@@ -215,7 +227,11 @@ const dlog=s=>{diag.log.push(new Date().toLocaleTimeString('cs-CZ')+' '+s);if(di
 function gfetch(url){
   const run=async()=>{
     const w=pauseUntil-Date.now(); if(w>0) await new Promise(r=>setTimeout(r,w));
-    const r=await fetch(url,{headers:{'X-Access-Token':key()},cache:'no-store'});
+    const ac=new AbortController(), to=setTimeout(()=>ac.abort(),8000);   // max 8 s, ať se fronta nezasekne
+    let r;
+    try{r=await fetch(url,{headers:{'X-Access-Token':key()},cache:'no-store',signal:ac.signal})}
+    catch(e){dlog('timeout/chyba '+url.replace('https://api.golemio.cz/v2/','').slice(0,70));throw new Error('busy')}
+    finally{clearTimeout(to)}
     dlog(r.status+' '+url.replace('https://api.golemio.cz/v2/','').slice(0,90));
     if(r.status===429){pauseUntil=Date.now()+((+r.headers.get('retry-after')||10)*1000)}
     await new Promise(r=>setTimeout(r,250));
@@ -233,6 +249,11 @@ const low=s=>(s||'').toLocaleLowerCase('cs');
 let passHl=ls.get('passHl',{});
 const isHl=n=>/hl\.?\s*n|hlavní/.test(n);   // „praha hl.n.“, „praha hlavní nádr.“ …
 let cfg=ls.get('cfg',{}), plat=ls.get('plat',{}), cache=ls.get('cache',{}), via=ls.get('via',{}), trav=ls.get('trav',{});
+// paměť spojů: nechat jen dnešek a včerejšek (id spoje končí datem _RRMMDD)
+{const ymd=d=>String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+ const now=new Date(), keep=[ymd(now),ymd(new Date(now-864e5))];
+ const prune=(o,k)=>{let ch=false;for(const id in o){const m=/_(\d{6})(\||$)/.exec(id);if(m&&!keep.includes(m[1])){delete o[id];ch=true}}if(ch)ls.set(k,o)};
+ prune(via,'via');prune(trav,'trav');prune(passHl,'passHl');}
 const lang=()=>T[cfg.lang]?cfg.lang:'cs';
 const L=()=>T[lang()];
 const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
@@ -258,7 +279,7 @@ function conv(d){
   const dt=d.departure_timestamp||{};
   return {t:Date.parse(dt.predicted||dt.scheduled),s:Date.parse(dt.scheduled||dt.predicted),
     line:d.route&&d.route.short_name||'',head:d.trip&&d.trip.headsign||'',trip:d.trip&&d.trip.id||'',
-    num:d.trip&&(d.trip.short_name||d.trip.trip_short_name)||'',plat:d.stop&&d.stop.platform_code||''};
+    num:d.trip&&(d.trip.short_name||d.trip.trip_short_name)||'',plat:d.stop&&d.stop.platform_code||'',live:!!(d.delay&&d.delay.is_available)};
 }
 const hm=s=>{const m=/(\d+):(\d+)/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
 // názvy zastávek spoje v pořadí jízdy
@@ -287,7 +308,7 @@ function travelOf(trip,raw){
 const tr=(x,def)=>trav[x.trip]||def;
 async function direct(s,x,from='vysočany'){
   const ck=x.trip+'|'+from;
-  if(x.trip&&via[ck]!=null&&(from!=='vysočany'||trav[x.trip])) return via[ck];
+  if(x.trip&&via[ck]!=null&&(from!=='vysočany'||trav[x.trip]||passHl[x.trip]===false)) return via[ck];
   let r=null;
   try{
     const q=await gfetch('https://api.golemio.cz/v2/gtfs/trips/'+encodeURIComponent(x.trip)+'?includeStops=true&includeStopTimes=true');
@@ -311,13 +332,12 @@ async function connect(s,list){
   let hl=[];
   try{
     for(const nm of ['Praha hl.n.','Praha hlavní nádraží','Praha hl. n.']){
-      const r=await gfetch(API+'?names[]='+encodeURIComponent(nm)+'&minutesAfter=180&limit=100&mode=departures&order=real');
+      const r=await gfetch(API+'?names[]='+encodeURIComponent(nm)+'&minutesAfter=90&limit=60&mode=departures&order=real');
       if(r.ok){const j=await r.json();hl=(j.departures||[]).filter(d=>!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t);if(hl.length){diag.hlName=nm;break}}
     }
   }catch(e){}
   const first=Math.min(...chg.map(x=>x.t+tr(x,TRAVEL)*60000))+CHANGE*60000;
-  const viaDest=s.direct.concat(['tábor','budějovic','votic','zahradní','olbramovic','vlašim','sázav','kamenný']);
-  const cand=hl.filter(x=>x.t>=first&&viaDest.some(w=>low(x.head).includes(w))).slice(0,6);
+  const cand=hl.filter(x=>x.t>=first).slice(0,10);
   diag.hl=(diag.hlName||'?')+': '+hl.length+' odjezdů, kandidátů '+cand.length+': '+cand.map(x=>x.line+' '+x.head).join(', ');
   for(const x of cand) x.direct=await direct(s,x,'hl.n');
   const good=cand.filter(x=>x.direct===true), kept=[];
@@ -333,15 +353,17 @@ async function connect(s,list){
 async function fetchStop(id){
   const s=STOPS[id], k=key();
   if(!k) throw new Error('nokey');
-  let deps=null;
+  let deps=null, found=false;
   for(const n of s.alt){
     const r=await gfetch(API+'?names[]='+encodeURIComponent(n)+'&minutesAfter=360&limit=60&mode=departures&order=real');
     if(r.status===401||r.status===403) throw new Error('badkey');
     if(r.status===429||r.status>=500) throw new Error('busy');   // ne „nic nejede“, ale chyba – zůstanou poslední data
     if(!r.ok) continue;
+    found=true;
     const j=await r.json();
     if(j.departures&&j.departures.length){deps=j.departures;break}
   }
+  if(!found) throw new Error('notfound');
   if(!deps){diag.vys='žádné odjezdy pro '+s.alt.join(' / ');return []}
   let list;
   if(s.kwOnly){
@@ -361,6 +383,11 @@ async function fetchStop(id){
       else{askPlatform(id,deps);return []}
     }
     list=deps.filter(d=>d.stop&&d.stop.id===p&&!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t));
+    if(!list.length){   // uložené nástupiště nic nemá (výluka?) – zkusit směr určit znovu
+      const m=deps.find(d=>d.stop&&d.stop.id!==p&&s.kw.some(w=>low(d.trip&&d.trip.headsign).includes(w)));
+      if(m){p=m.stop.id;plat[id]=p;ls.set('plat',plat);dlog('nový směr '+id+' '+p);
+        list=deps.filter(d=>d.stop&&d.stop.id===p&&!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t))}
+    }
   }
   cache[id]={at:Date.now(),list};ls.set('cache',cache);
   return list;
@@ -398,6 +425,7 @@ function remaining(id){
     const d=Math.hypot(a[0]+u*dx,a[1]+u*dy);
     if(d<best){best=d;along=cum[i-1]+u*(cum[i]-cum[i-1])}
   }
+  if(dist(p,R[R.length-1])<=AT_STOP) return {f:0,k:'stop'};
   if(best<=60) return {f:Math.max(0,(tot-along)/tot),k:'way'};
   const d=dist(p,R[R.length-1]);
   if(d>FAR) return {f:1,k:'far'};
@@ -409,19 +437,63 @@ function startGps(){
 }
 function stopGps(){if(watch!=null){try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null}}
 
+/* ---------- počasí (jen doma) ---------- */
+let wx=ls.get('wx',null), wxBusy=false;
+async function loadWx(){
+  if(wxBusy||(wx&&Date.now()-wx.at<15*60000)) return;
+  wxBusy=true;
+  try{
+    const ac=new AbortController(), to=setTimeout(()=>ac.abort(),8000);
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+HOME[0]+'&longitude='+HOME[1]+'&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&hourly=precipitation_probability,precipitation&forecast_hours=2&timezone=Europe%2FPrague',{signal:ac.signal});
+    clearTimeout(to);
+    if(r.ok){const j=await r.json(),c=j.current||{},hr=j.hourly||{};
+      wx={at:Date.now(),t:c.temperature_2m,f:c.apparent_temperature,code:c.weather_code,wind:c.wind_speed_10m,
+        pp:Math.max(0,...(hr.precipitation_probability||[0])),pr:(c.precipitation||0)+Math.max(0,...(hr.precipitation||[0]))};
+      ls.set('wx',wx);dlog('počasí '+wx.t+'°C kód '+wx.code)}
+  }catch(e){dlog('počasí nedostupné')}
+  wxBusy=false;
+}
+const WXI={
+ sun:'<circle cx="24" cy="24" r="8" fill="#ffd54a"/><g stroke="#ffd54a" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></g>',
+ part:'<circle cx="17" cy="17" r="7" fill="#ffd54a"/><path d="M15 38h22a7 7 0 0 0 0-14 10 10 0 0 0-19 3 6 6 0 0 0-3 11z" fill="#e8e6e1"/>',
+ cloud:'<path d="M12 36h24a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0-3 13z" fill="#d6d3cc"/>',
+ fog:'<path d="M12 28h24a8 8 0 0 0 0-14 11 11 0 0 0-21 2" fill="none" stroke="#d6d3cc" stroke-width="3"/><g stroke="#d6d3cc" stroke-width="3" stroke-linecap="round"><path d="M8 34h32M12 40h24"/></g>',
+ rain:'<path d="M12 28h24a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0-3 13z" fill="#d6d3cc"/><g stroke="#7cc4ff" stroke-width="3" stroke-linecap="round"><path d="M16 33l-2 6M24 33l-2 6M32 33l-2 6"/></g>',
+ snow:'<path d="M12 28h24a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0-3 13z" fill="#d6d3cc"/><g fill="#fff"><circle cx="16" cy="36" r="2.2"/><circle cx="24" cy="40" r="2.2"/><circle cx="32" cy="36" r="2.2"/></g>',
+ storm:'<path d="M12 28h24a8 8 0 0 0 0-16 11 11 0 0 0-21 3 6.5 6.5 0 0 0-3 13z" fill="#bdb9b1"/><path d="M25 29l-6 9h5l-3 8 9-11h-5l3-6z" fill="#ffd54a"/>'
+};
+function wxKind(c){
+  if(c===0) return 'sun'; if(c<=2) return 'part'; if(c===3) return 'cloud'; if(c===45||c===48) return 'fog';
+  if((c>=71&&c<=77)||c===85||c===86) return 'snow'; if(c>=95) return 'storm'; return 'rain';
+}
+function renderWx(show){
+  const el=$('#wx');
+  if(!show||!wx||Date.now()-wx.at>3*3600000){el.classList.remove('on');setH(el,'');return}
+  const LL=L(), k=wxKind(wx.code), r1=Math.round(wx.t), f1=Math.round(wx.f);
+  let w='';
+  if([56,57,66,67].includes(wx.code)||(wx.t<=1&&wx.pr>0)) w=LL.wxIce;
+  else if(wx.pr>0.2||wx.pp>=50) w=fill(LL.wxRain,{p:Math.round(wx.pp)});
+  else if(wx.wind>=40) w=LL.wxWind;
+  setH(el,'<svg viewBox="0 0 48 48" aria-hidden="true">'+WXI[k]+'</svg><b>'+r1+' °C</b><span>'+esc(fill(LL.wxFeels,{f:f1}))+'</span>'+(w?'<span class="warn">'+esc(w)+'</span>':''));
+  el.classList.add('on');
+}
+
 /* ---------- hodnocení ---------- */
 function level(id,left){
   const t=times(id), r=remaining(id);
   const W=Math.max(20,t.walk*60*r.f), Rr=Math.max(10,t.run*60*r.f), gap=Math.max(0,W-Rr);
   if(r.k==='far') return {lv:-1,r,W};
+  if(r.k==='stop') return {lv:left>0?1:6,r,W};
   const lv=left>=2*W?0:left>=1.4*W?1:left>=W?2:left>=W-gap/3?3:left>=W-2*gap/3?4:left>=Rr?5:6;
   return {lv,r,W};
 }
 const picks={};
-function phrase(id,u,lv,n){
-  const k=id+'|'+(u.trip||u.s)+'|'+lv+'|'+lang();
+function phrase(id,u,lv,n,r){
+  // vlak: běžecké hlášky až v poslední třetině trasy, jinak rychlá chůze
+  const walkOnly=STOPS[id].train&&(lv===4||lv===5)&&!(r&&r.k==='way'&&r.f<=1/3);
+  const k=id+'|'+(u.trip||u.s)+'|'+lv+'|'+lang()+'|'+walkOnly;
   if(picks[k]==null) picks[k]=Math.floor(Math.random()*3);
-  const s=L().say[lv][picks[k]];
+  const s=walkOnly?L().sayTrain[lv-4][picks[k]]:L().say[lv][picks[k]];
   return lv===6?(n?fill(s,{t:hhmm(n.t)}):L().lost):s;
 }
 function fmt(sec){
@@ -430,7 +502,7 @@ function fmt(sec){
   return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
 }
 const hhmm=ms=>new Date(ms).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
-const delayMin=x=>x.offline?0:Math.round((x.t-x.s)/60000);
+const delayMin=x=>x.offline||x.live===false?0:Math.round((x.t-x.s)/60000);
 const timeHtml=x=>delayMin(x)>0?'<s>'+hhmm(x.s)+'</s> <span class="dl pulse">'+hhmm(x.t)+'</span>':hhmm(x.t);
 const stale=x=>!x.offline&&x.at&&Date.now()-x.at>60000;
 
@@ -460,21 +532,22 @@ function render(){
   }
   if(!cur||!$('#det').classList.contains('on')) return;
   const det=$('#det'), list=upcoming(cur), u=list[0], n=list[1], s=STOPS[cur], LL=L();
-  const blank=(w,i)=>{det.style.background='var(--off)';$('#big').textContent='–:––';$('#big').classList.remove('long');$('#word').textContent=w;$('#badge').textContent='';$('#badge').className='';setH($('#info'),esc(i||''));setH($('#tn'),'');setH($('#next'),'');$('#note').textContent='';$('#pos').textContent=''};
+  const blank=(w,i)=>{renderWx(false);det.style.background='var(--off)';$('#big').textContent='–:––';$('#big').classList.remove('long');$('#word').textContent=w;$('#badge').textContent='';$('#badge').className='';setH($('#info'),esc(i||''));setH($('#tn'),'');setH($('#next'),'');$('#note').textContent='';$('#pos').textContent=''};
   if(!key()) return blank(LL.nokey,LL.addKey);
   if(!u){
     const e=liveOk[cur];
-    return blank(e===undefined||e==='busy'?LL.loading:e==='badkey'?LL.badkey:e===true?LL.nothing:LL.nothing,e==='badkey'?LL.checkKey:(e===true||e===undefined||e==='busy'?'':LL.noData));
+    return blank(e===undefined||e==='busy'?LL.loading:e==='badkey'?LL.badkey:e==='notfound'?LL.notFound:LL.nothing,e==='badkey'?LL.checkKey:(e===true||e===undefined||e==='busy'?'':LL.noData));
   }
   const left=(u.t-now)/1000, {lv,r}=level(cur,left);
   det.style.background=lv<0?GREY:SHADES[lv];
   const bt=fmt(left);$('#big').textContent=bt;$('#big').classList.toggle('long',bt.length>4);
-  $('#word').textContent=lv<0?'':phrase(cur,u,lv,n);
+  $('#word').textContent=lv<0?'':r.k==='stop'&&left>0?LL.atStop:phrase(cur,u,lv,n,r);
   const d=delayMin(u), bd=$('#badge');
   if(u.offline){bd.textContent='';bd.className=''}
+  else if(u.live===false){bd.textContent=LL.noLive;bd.className='nolive'}
   else if(d>0){bd.textContent=fill(LL.incl,{d});bd.className='late pulse'}
   else{bd.textContent=LL.ontime;bd.className='ok'}
-  let top=s.via?(u.direct===true?LL.direct:u.conn?fill(LL.change,{t:hhmm(u.conn)})+(u.cname?' ('+u.cname+')':''):''):'';
+  let top=s.via?(u.direct===true?LL.direct:u.conn?fill(LL.change,{t:hhmm(u.conn)})+(u.cname?' ('+u.cname+')':'')+(u.offline?' – '+LL.unverified:''):''):'';
   setH($('#info'),(top?esc(top)+'\n':'')+(s.train?'':esc(u.line)+' · ')+esc(u.head)+' · '+timeHtml(u));
   if(s.train){
     const tn=$('#tn'), pl=u.plat;
@@ -487,7 +560,9 @@ function render(){
   const nx=list.slice(1,3);
   setH($('#next'),nx.length?'<div class="nxh">'+esc(LL.nextH)+'</div>'+nx.map(x=>'<div class="nx"><span class="tm">'+timeHtml(x)+'</span>'
     +(s.train&&x.line?'<span class="ln">'+esc(x.line)+'</span>':'')
-    +'<span class="tg">'+(s.via?(x.direct===true?esc(LL.dShort):x.conn?esc(LL.cShort)+' '+hhmm(x.conn):''):esc(LL.in+' '+Math.max(0,Math.floor((x.t-now)/60000))+' '+LL.min))+'</span></div>').join(''):'');
+    +'<span class="tg">'+(s.via?(x.direct===true?esc(LL.dShort):x.conn?esc(LL.cShort)+' '+hhmm(x.conn)+(x.offline?' ?':''):''):esc(LL.in+' '+Math.max(0,Math.floor((x.t-now)/60000))+' '+LL.min))+'</span></div>').join(''):'');
+  if(r.k==='home') loadWx();
+  renderWx(r.k==='home');
   $('#pos').textContent=r.k==='home'?LL.posHome:r.k==='way'?fill(LL.posWay,{m:Math.max(1,Math.round(times(cur).walk*r.f))}):r.k==='off'?LL.posOff:r.k==='far'?LL.posFar:'';
   $('#note').textContent=u.offline?LL.offline:stale(u)?fill(LL.dataFrom,{t:hhmm(u.at)}):'';
 }
