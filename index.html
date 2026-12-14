@@ -62,8 +62,12 @@ s{opacity:.6;text-decoration-thickness:2px}
 #badge.late{background:var(--hot);color:#161616}
 #badge.ok{opacity:.85}
 #badge.nolive{background:rgba(0,0,0,.28);opacity:.9}
-#info{white-space:pre-line;margin-top:.8em;font-size:clamp(16px,4.4vw,20px);opacity:.92}
-#tn{font-size:14px;opacity:.8;margin-top:.5em}
+#info{margin-top:.8em;font-size:clamp(16px,4.4vw,20px);opacity:.92}
+#info b{font-weight:700}
+#tn{font-size:14px;opacity:.8;margin-top:.35em}
+#cx{display:none;margin-top:1em;padding:.5em .9em;border:1.5px solid rgba(255,255,255,.55);border-radius:6px;font-size:clamp(15px,4.2vw,19px);line-height:1.35}
+#cx.on{display:block}
+#cx small{opacity:.8}
 #tn b{display:inline-block;font-size:clamp(20px,6vw,28px);background:var(--hot);color:#161616;padding:.1em .5em;border-radius:3px;margin-top:.3em}
 #det footer{padding:0 20px 20px;text-align:center;font-size:clamp(15px,4.2vw,19px);opacity:.88;min-height:3.4em}
 #next{max-width:26em;margin:0 auto}
@@ -118,6 +122,7 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
     <div id="badge"></div>
     <div id="info"></div>
     <div id="tn"></div>
+    <div id="cx"></div>
   </main>
   <footer><div id="next"></div><div id="pos"></div><div id="note"></div></footer>
 </section>
@@ -158,7 +163,7 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
 
 <script>
 {
-const VERSION='2.9', RELEASED='14. 12. 2026';
+const VERSION='3.0', RELEASED='14. 12. 2026';
 const ROUTES={"vlak":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097],[50.112657,14.505016],[50.112646,14.504468],[50.112634,14.503804],[50.112634,14.503426],[50.112628,14.502527],[50.11226,14.502527],[50.112231,14.502169],[50.112156,14.501234],[50.112139,14.500992],[50.112127,14.500919],[50.11211,14.500857],[50.112081,14.500794],[50.112046,14.500758],[50.111966,14.500686],[50.111857,14.500632],[50.111828,14.500381],[50.111885,14.500363],[50.111989,14.499347],[50.112075,14.499311],[50.112237,14.499303],[50.112392,14.499267],[50.112392,14.499105],[50.11237,14.497946],[50.11237,14.497865]],"nahoru":[[50.114973,14.509615],[50.114973,14.509884],[50.115232,14.51019],[50.115284,14.509884],[50.11529,14.50984],[50.115307,14.509741],[50.115365,14.509634],[50.115365,14.509534],[50.115537,14.509534],[50.115618,14.509525],[50.115664,14.509517],[50.115653,14.509284],[50.115641,14.508932],[50.11563,14.508303],[50.11563,14.508106],[50.116281,14.508169],[50.116592,14.508179],[50.116833,14.50816],[50.117053,14.508106],[50.117277,14.508007],[50.117346,14.508035]],"dolu":[[50.115147,14.509642],[50.11516,14.510052],[50.115227,14.510121],[50.115147,14.51014],[50.114246,14.509018],[50.11417,14.509555],[50.114063,14.509966],[50.113987,14.51016],[50.11408,14.510488],[50.114017,14.51124],[50.114014,14.511275]],"klicov":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097]]};
 const HOME=[50.1151072,14.5095439], HOME_R=70, FAR=2000, DETOUR=1.3, AT_STOP=40;
 
@@ -176,7 +181,7 @@ const SHADES=['#135e3a','#23824f','#5b9a2c','#cf9216','#e2700f','#c9471a','#a822
 
 const T={
 cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky'},dir:'směr',hl:'hlavní nádraží',
- in:'za',min:'min',now:'teď',gear:'nastavení',incl:'vč. zpoždění +{d} min',ontime:'zatím včas',wxH:'Počasí',wxL:'Ukazovat počasí, když jsem doma',wxP:'Teplota, pocitová teplota a varování (déšť, náledí, vítr) nad odpočtem. Potřebuje zapnutou polohu.',wxFeels:'pocitově {f} °C',wxRain:'déšť do hodiny ({p} %)',wxIce:'pozor, náledí',wxWind:'silný vítr',noLive:'bez aktuálních dat',notFound:'zastávka nenalezena',atStop:'jsi na zastávce',unverified:'přípoj neověřen',
+ in:'za',min:'min',now:'teď',gear:'nastavení',incl:'vč. zpoždění +{d} min',ontime:'zatím včas',dep:'odjezd',cxLabel:'přestup na hlavním:',at:'v',wxH:'Počasí',wxL:'Ukazovat počasí, když jsem doma',wxP:'Teplota, pocitová teplota a varování (déšť, náledí, vítr) nad odpočtem. Potřebuje zapnutou polohu.',wxFeels:'pocitově {f} °C',wxRain:'déšť do hodiny ({p} %)',wxIce:'pozor, náledí',wxWind:'silný vítr',noLive:'bez aktuálních dat',notFound:'zastávka nenalezena',atStop:'jsi na zastávce',unverified:'přípoj neověřen',
  sayTrain:[['rychlou chůzí','svižně, bez zastavení','tkaničky počkají'],['teď hodně rychle!','nejrychlejší chůzí!','ani krok jinam než vpřed!']],dataFrom:'data z {t}',
  offline:'bez signálu – podle jízdního řádu, bez zpoždění',nothing:'nic nejede',loading:'načítám',badkey:'špatný klíč',nokey:'chybí klíč',
  addKey:'Doplň ho v nastavení.',checkKey:'Zkontroluj klíč v nastavení.',noData:'Není spojení a nemám uložený jízdní řád.',
@@ -191,7 +196,7 @@ cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky
  say:[['stihneš i kafe','klidně si ještě zavaž tkaničky','autobus počká na tebe, ne ty na něj'],['v klidu pěšky','procházkovým tempem','žádný stres'],['jdi a nezastavuj','tak akorát','bez zastávky u schránky'],['přidej do kroku','svižně, prosím','tkaničky si zavážeš později'],['klusem, poklusem','hop, hop, hop','už ne procházka'],['poběž!','teď nebo nikdy!','dneska bez rozcvičky!'],['nestihneš, další v {t}','tenhle ujel, příští v {t}','dýchej, další jede v {t}']],
  lost:'nestihneš'},
 pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej pieszo'},dir:'kierunek',hl:'Dworzec Główny',
- in:'za',min:'min',now:'teraz',gear:'ustawienia',incl:'z opóźnieniem +{d} min',ontime:'na razie punktualnie',wxH:'Pogoda',wxL:'Pokazuj pogodę, gdy jestem w domu',wxP:'Temperatura, odczuwalna temperatura i ostrzeżenia (deszcz, gołoledź, wiatr) nad odliczaniem. Wymaga włączonej lokalizacji.',wxFeels:'odczuwalna {f} °C',wxRain:'deszcz w ciągu godziny ({p} %)',wxIce:'uwaga, gołoledź',wxWind:'silny wiatr',noLive:'brak aktualnych danych',notFound:'nie znaleziono przystanku',atStop:'jesteś na przystanku',unverified:'przesiadka niepotwierdzona',
+ in:'za',min:'min',now:'teraz',gear:'ustawienia',incl:'z opóźnieniem +{d} min',ontime:'na razie punktualnie',dep:'odjazd',cxLabel:'przesiadka na głównym:',at:'o',wxH:'Pogoda',wxL:'Pokazuj pogodę, gdy jestem w domu',wxP:'Temperatura, odczuwalna temperatura i ostrzeżenia (deszcz, gołoledź, wiatr) nad odliczaniem. Wymaga włączonej lokalizacji.',wxFeels:'odczuwalna {f} °C',wxRain:'deszcz w ciągu godziny ({p} %)',wxIce:'uwaga, gołoledź',wxWind:'silny wiatr',noLive:'brak aktualnych danych',notFound:'nie znaleziono przystanku',atStop:'jesteś na przystanku',unverified:'przesiadka niepotwierdzona',
  sayTrain:[['szybkim krokiem','żwawo, bez zatrzymywania','sznurówki poczekają'],['teraz bardzo szybko!','najszybszym krokiem!','ani kroku w bok, tylko naprzód!']],dataFrom:'dane z {t}',
  offline:'brak sygnału – wg rozkładu, bez opóźnień',nothing:'nic nie jedzie',loading:'wczytuję',badkey:'zły klucz',nokey:'brak klucza',
  addKey:'Uzupełnij go w ustawieniach.',checkKey:'Sprawdź klucz w ustawieniach.',noData:'Brak połączenia i zapisanego rozkładu.',
@@ -206,7 +211,7 @@ pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej 
  say:[['zdążysz nawet na kawę','spokojnie, zawiąż jeszcze sznurówki','to autobus czeka na ciebie, nie ty na niego'],['spokojnie, spacerkiem','tempem spacerowym','zero stresu'],['idź i się nie zatrzymuj','w sam raz','bez postoju przy skrzynce'],['przyspiesz kroku','żwawo, proszę','sznurówki zawiążesz później'],['truchtem','hop, hop, hop','to już nie spacer'],['biegnij!','teraz albo nigdy!','dziś bez rozgrzewki!'],['nie zdążysz, następny o {t}','ten odjechał, kolejny o {t}','oddychaj, następny o {t}']],
  lost:'nie zdążysz'},
 en:{arr:{train:'train',up:'↑ uphill',down:'↓ downhill',far:'↓ further on foot'},dir:'towards',hl:'main station',
- in:'in',min:'min',now:'now',gear:'settings',incl:'incl. delay +{d} min',ontime:'on time so far',wxH:'Weather',wxL:'Show weather when I am at home',wxP:'Temperature, feels-like temperature and warnings (rain, ice, wind) above the countdown. Needs location turned on.',wxFeels:'feels like {f} °C',wxRain:'rain within an hour ({p} %)',wxIce:'watch out, ice',wxWind:'strong wind',noLive:'no live data',notFound:'stop not found',atStop:'you are at the stop',unverified:'connection not verified',
+ in:'in',min:'min',now:'now',gear:'settings',incl:'incl. delay +{d} min',ontime:'on time so far',dep:'departs',cxLabel:'change at main station:',at:'at',wxH:'Weather',wxL:'Show weather when I am at home',wxP:'Temperature, feels-like temperature and warnings (rain, ice, wind) above the countdown. Needs location turned on.',wxFeels:'feels like {f} °C',wxRain:'rain within an hour ({p} %)',wxIce:'watch out, ice',wxWind:'strong wind',noLive:'no live data',notFound:'stop not found',atStop:'you are at the stop',unverified:'connection not verified',
  sayTrain:[['brisk walk','briskly, no stopping','shoelaces can wait'],['very fast now!','your fastest walk!','no step but forward!']],dataFrom:'data from {t}',
  offline:'no signal – timetable only, no delays',nothing:'nothing running',loading:'loading',badkey:'wrong key',nokey:'no key',
  addKey:'Add it in settings.',checkKey:'Check the key in settings.',noData:'No connection and no saved timetable.',
@@ -536,7 +541,7 @@ function render(){
   }
   if(!cur||!$('#det').classList.contains('on')) return;
   const det=$('#det'), list=upcoming(cur), u=list[0], n=list[1], s=STOPS[cur], LL=L();
-  const blank=(w,i)=>{renderWx(false);det.style.background='var(--off)';$('#big').textContent='–:––';$('#big').classList.remove('long');$('#word').textContent=w;$('#badge').textContent='';$('#badge').className='';setH($('#info'),esc(i||''));setH($('#tn'),'');setH($('#next'),'');$('#note').textContent='';$('#pos').textContent=''};
+  const blank=(w,i)=>{renderWx(false);setH($('#cx'),'');$('#cx').classList.remove('on');det.style.background='var(--off)';$('#big').textContent='–:––';$('#big').classList.remove('long');$('#word').textContent=w;$('#badge').textContent='';$('#badge').className='';setH($('#info'),esc(i||''));setH($('#tn'),'');setH($('#next'),'');$('#note').textContent='';$('#pos').textContent=''};
   if(!key()) return blank(LL.nokey,LL.addKey);
   if(!u){
     const e=liveOk[cur];
@@ -551,18 +556,24 @@ function render(){
   else if(u.live===false){bd.textContent=LL.noLive;bd.className='nolive'}
   else if(d>0){bd.textContent=fill(LL.incl,{d});bd.className='late pulse'}
   else{bd.textContent=LL.ontime;bd.className='ok'}
-  let top=s.via?(u.direct===true?LL.direct:u.conn?fill(LL.change,{t:hhmm(u.conn)})+(u.cname?' ('+u.cname+')':'')+(u.offline?' – '+LL.unverified:''):''):'';
-  setH($('#info'),(top?esc(top)+'\n':'')+(s.train?'':esc(u.line)+' · ')+esc(u.head)+' · '+timeHtml(u));
+  // tvůj spoj: jeden řádek, zpoždění je jen ve štítku nahoře
+  setH($('#info'),'<b>'+esc(u.line)+'</b> → '+esc(u.head)+' · '+esc(LL.dep)+' '+(delayMin(u)>0?'<span class="dl pulse">'+hhmm(u.t)+'</span>':hhmm(u.t)));
   if(s.train){
-    const tn=$('#tn'), pl=u.plat;
-    let h=esc([u.line,u.num].filter(Boolean).join(' · '));
-    if(pl&&String(pl).trim()==='3') h+=' · '+esc(LL.track)+' 3';
-    else if(pl) h+='<br><b class="pulse">'+esc(fill(LL.trackOther,{k:pl}))+'</b>';
-    if(u.conn&&u.cplat) h+='<br>'+esc(fill(LL.change,{t:hhmm(u.conn)}).split(',')[0])+': '+esc(LL.track)+' '+esc(u.cplat);
-    setH(tn,h);
+    const pl=u.plat;
+    let t=esc(u.num||'');
+    if(pl&&String(pl).trim()==='3') t+=(t?' · ':'')+esc(LL.track)+' 3';
+    else if(pl) t+=(t?'<br>':'')+'<b class="pulse">'+esc(fill(LL.trackOther,{k:pl}))+'</b>';
+    setH($('#tn'),t);
   }else setH($('#tn'),'');
+  // přípoj ve vlastním rámečku
+  let cx='';
+  if(s.via){
+    if(u.direct===true) cx=esc(LL.direct);
+    else if(u.conn) cx=esc(LL.cxLabel)+' <b>'+esc(u.cname||'')+'</b> '+esc(LL.at)+' <b>'+hhmm(u.conn)+'</b>'+(u.cplat?' · '+esc(LL.track)+' '+esc(u.cplat):'')+(u.offline?'<br><small>'+esc(LL.unverified)+'</small>':'');
+  }
+  setH($('#cx'),cx);$('#cx').classList.toggle('on',!!cx);
   const nx=list.slice(1,3);
-  setH($('#next'),nx.length?'<div class="nxh">'+esc(LL.nextH)+'</div>'+nx.map(x=>'<div class="nx"><span class="tm">'+timeHtml(x)+'</span>'
+  setH($('#next'),nx.length?'<div class="nxh">'+esc(LL.nextH)+'</div>'+nx.map(x=>'<div class="nx"><span class="tm">'+(delayMin(x)>0?'<span class="dl pulse">'+hhmm(x.t)+'</span>':hhmm(x.t))+'</span>'
     +(s.train&&x.line?'<span class="ln">'+esc(x.line)+'</span>':'')
     +'<span class="tg">'+(s.via?(x.direct===true?esc(LL.dShort):x.conn?esc(LL.cShort)+' '+hhmm(x.conn)+(x.offline?' ?':''):''):esc(LL.in+' '+Math.max(0,Math.floor((x.t-now)/60000))+' '+LL.min))+'</span></div>').join(''):'');
   if(r.k==='home'&&wxOn()) loadWx();
