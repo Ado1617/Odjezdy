@@ -191,6 +191,18 @@ en:{arr:{train:'train',up:'↑ uphill',down:'↓ downhill',far:'↓ further on f
 };
 
 const API='https://api.golemio.cz/v2/pid/departureboards';
+// všechny dotazy jdou frontou po jednom, aby Golemio neodmítalo (limit počtu dotazů)
+let qTail=Promise.resolve(), pauseUntil=0;
+function gfetch(url){
+  const run=async()=>{
+    const w=pauseUntil-Date.now(); if(w>0) await new Promise(r=>setTimeout(r,w));
+    const r=await fetch(url,{headers:{'X-Access-Token':key()},cache:'no-store'});
+    if(r.status===429){pauseUntil=Date.now()+((+r.headers.get('retry-after')||10)*1000)}
+    await new Promise(r=>setTimeout(r,250));
+    return r;
+  };
+  const p=qTail.then(run,run); qTail=p.catch(()=>{}); return p;
+}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem('odj.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -247,7 +259,7 @@ async function direct(s,x,from='vysočany'){
   if(x.trip&&via[ck]!=null&&(from!=='vysočany'||trav[x.trip])) return via[ck];
   let r=null;
   try{
-    const q=await fetch('https://api.golemio.cz/v2/gtfs/trips/'+encodeURIComponent(x.trip)+'?includeStops=true&includeStopTimes=true',{headers:{'X-Access-Token':key()}});
+    const q=await gfetch('https://api.golemio.cz/v2/gtfs/trips/'+encodeURIComponent(x.trip)+'?includeStops=true&includeStopTimes=true');
     if(q.ok){const raw=await q.text();if(from==='vysočany')travelOf(x.trip,raw);
       const seq=stopSeq(raw);
       if(seq){const i=seq.findIndex(n=>n.includes(from));if(i>=0)r=seq.slice(i+1).some(n=>n.includes(s.via))}
@@ -263,12 +275,12 @@ async function connect(s,list){
   if(!chg.length) return dirs;
   let hl=[];
   try{
-    const r=await fetch(API+'?names[]='+encodeURIComponent('Praha hl.n.')+'&minutesAfter=180&limit=80&mode=departures&order=real',{headers:{'X-Access-Token':key()}});
+    const r=await gfetch(API+'?names[]='+encodeURIComponent('Praha hl.n.')+'&minutesAfter=180&limit=80&mode=departures&order=real');
     if(r.ok){const j=await r.json();hl=(j.departures||[]).filter(d=>!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t)}
   }catch(e){}
   const first=Math.min(...chg.map(x=>x.t+tr(x,TRAVEL)*60000))+CHANGE*60000;
-  const cand=hl.filter(x=>x.t>=first).slice(0,14);
-  await Promise.all(cand.map(async x=>{x.direct=await direct(s,x,'hl.n')}));
+  const cand=hl.filter(x=>x.t>=first).slice(0,8);
+  for(const x of cand) x.direct=await direct(s,x,'hl.n');
   const good=cand.filter(x=>x.direct===true), kept=[];
   for(const x of chg){
     const c=good.find(g=>g.t>=x.t+tr(x,TRAVEL)*60000+CHANGE*60000);
@@ -284,8 +296,9 @@ async function fetchStop(id){
   if(!k) throw new Error('nokey');
   let deps=null;
   for(const n of s.alt){
-    const r=await fetch(API+'?names[]='+encodeURIComponent(n)+'&minutesAfter=360&limit=60&mode=departures&order=real',{headers:{'X-Access-Token':k}});
+    const r=await gfetch(API+'?names[]='+encodeURIComponent(n)+'&minutesAfter=360&limit=60&mode=departures&order=real');
     if(r.status===401||r.status===403) throw new Error('badkey');
+    if(r.status===429||r.status>=500) throw new Error('busy');   // ne „nic nejede“, ale chyba – zůstanou poslední data
     if(!r.ok) continue;
     const j=await r.json();
     if(j.departures&&j.departures.length){deps=j.departures;break}
@@ -294,8 +307,9 @@ async function fetchStop(id){
   let list;
   if(s.kwOnly){
     list=deps.filter(d=>!(d.trip&&d.trip.is_canceled)&&s.kw.some(w=>low(d.trip&&d.trip.headsign).includes(w))).map(conv).filter(x=>!isNaN(x.t));
-    await Promise.all(list.slice(0,8).map(async x=>{x.direct=await direct(s,x)}));
-    list=await connect(s,list.slice(0,8));
+    list=list.slice(0,5);
+    for(const x of list) x.direct=await direct(s,x);
+    list=await connect(s,list);
   }else{
     let p=plat[id];
     if(!p){
@@ -308,9 +322,12 @@ async function fetchStop(id){
   cache[id]={at:Date.now(),list};ls.set('cache',cache);
   return list;
 }
+const busy={};
 async function refresh(id){
+  if(busy[id]) return; busy[id]=true;
   try{live[id]=await fetchStop(id);liveAt[id]=Date.now();liveOk[id]=true}
   catch(e){liveOk[id]=e.message}
+  busy[id]=false;
   render();
 }
 function upcoming(id){
@@ -404,7 +421,7 @@ function render(){
   if(!key()) return blank(LL.nokey,LL.addKey);
   if(!u){
     const e=liveOk[cur];
-    return blank(e===undefined?LL.loading:e==='badkey'?LL.badkey:LL.nothing,e==='badkey'?LL.checkKey:(e===true||e===undefined?'':LL.noData));
+    return blank(e===undefined||e==='busy'?LL.loading:e==='badkey'?LL.badkey:e===true?LL.nothing:LL.nothing,e==='badkey'?LL.checkKey:(e===true||e===undefined||e==='busy'?'':LL.noData));
   }
   const left=(u.t-now)/1000, {lv,r}=level(cur,left);
   det.style.background=lv<0?GREY:SHADES[lv];
