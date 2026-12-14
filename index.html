@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#161616;--ink:#f3f1ec;--dim:#a19d94;--off:#3a3a3a;--hot:#ffe14d}
+:root{--bg:#161616;--ink:#f3f1ec;--dim:#a19d94;--off:#3a3a3a;--hot:#ffe14d;--field:#202020;--bd:#555;--rule:#2c2c2c}
+:root[data-theme=light]{--bg:#f4f2ed;--ink:#1b1b1b;--dim:#6a655c;--field:#fff;--bd:#b9b4aa;--rule:#dcd8d0}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:600 17px/1.3 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden;user-select:none}
@@ -36,13 +37,13 @@ s{opacity:.6;text-decoration-thickness:2px}
 .stop .nm{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(36px,min(11vw,8vh),84px);line-height:.95;margin:.06em 0 .1em}
 .stop .to{font-size:clamp(16px,4.6vw,22px);color:var(--dim)}
 .stop .pv{margin-top:.45em;font-size:clamp(16px,4.6vw,22px);min-height:1.3em}
-.stop .pv i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:.02em}
+.stop .pv i{box-shadow:0 0 0 1px rgba(0,0,0,.15);display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:.02em}
 .dl{background:var(--hot);color:#161616;padding:0 .3em;border-radius:3px;display:inline-block;line-height:1.25}
 .stale{font-size:13px;color:var(--dim);display:block;margin-top:2px}
 #gear{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));font-size:14px;color:var(--dim);padding:12px}
 
 /* odpočet */
-#det{transition:background .4s;background:var(--off)}
+#det{transition:background .4s;background:var(--off);color:#f3f1ec}
 #det header{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
 #back{font-size:34px;line-height:1;width:52px;height:52px;flex:none}
 #det h2{font-size:19px;font-weight:600;opacity:.85}
@@ -73,21 +74,23 @@ s{opacity:.6;text-decoration-thickness:2px}
 #set p,#pick p{color:var(--dim);font-weight:500;max-width:34em;margin-bottom:10px}
 #set a{color:var(--ink)}
 label{display:block;margin:14px 0 6px}
-input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;border:1px solid #555;background:#202020;color:var(--ink);border-radius:4px}
-.row{display:flex;gap:12px;flex-wrap:wrap;max-width:34em}
-.row>div{flex:1 1 140px}
-.ord{display:flex;align-items:center;gap:8px;max-width:34em;border-bottom:1px solid #2c2c2c;min-height:52px}
+input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;max-width:34em;padding:12px;border:1px solid var(--bd);background:var(--field);color:var(--ink);border-radius:4px}
+.row{display:flex;gap:12px;max-width:34em;align-items:flex-end}
+.row label{margin:4px 0 6px;font-weight:500;color:var(--dim);white-space:nowrap}
+.tname{margin:20px 0 0;font-weight:600}
+.row>div{flex:1 1 0}
+.ord{display:flex;align-items:center;gap:8px;max-width:34em;border-bottom:1px solid var(--rule);min-height:52px}
 .ord label{flex:1;display:flex;align-items:center;gap:12px;margin:0;min-height:48px}
-.ord button{width:44px;height:44px;border:1px solid #444;border-radius:4px;font-size:18px}
+.ord button{width:44px;height:44px;border:1px solid var(--bd);border-radius:4px;font-size:18px}
 .ord button:disabled{opacity:.25}
-.chk input,.ord input{width:24px;height:24px;flex:none;accent-color:#f3f1ec}
+.chk input,.ord input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
 .chk{display:flex;align-items:center;gap:12px;min-height:44px;margin:4px 0}
 .langs{display:flex;gap:8px;flex-wrap:wrap}
-.langs button{padding:12px 16px;border:1px solid #555;border-radius:4px}
+.langs button{padding:12px 16px;border:1px solid var(--bd);border-radius:4px}
 .langs button.on{background:var(--ink);color:var(--bg)}
 .btn{display:inline-block;margin-top:26px;padding:14px 22px;background:var(--ink);color:var(--bg);border-radius:4px;font-weight:600}
-.btn.ghost{background:none;color:var(--ink);border:1px solid #555;margin-left:8px}
-#pick .opt{display:block;width:100%;max-width:34em;text-align:left;padding:16px;margin-bottom:10px;border:1px solid #555;border-radius:4px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--bd);margin-left:8px}
+#pick .opt{display:block;width:100%;max-width:34em;text-align:left;padding:16px;margin-bottom:10px;border:1px solid var(--bd);border-radius:4px}
 #pick .opt small{display:block;color:var(--dim);font-weight:500;margin-top:4px}
 </style>
 </head>
@@ -114,6 +117,8 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
   <h1 data-t="setTitle"></h1>
   <h3 data-t="langH"></h3>
   <div class="langs" id="langs"></div>
+  <h3 data-t="themeH"></h3>
+  <div class="langs" id="themes"></div>
   <h3 data-t="keyH"></h3>
   <p id="keyP"></p>
   <input id="k" type="text" autocomplete="off" spellcheck="false">
@@ -141,7 +146,7 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
 
 <script>
 {
-const VERSION='2.6', RELEASED='14. 12. 2026';
+const VERSION='2.7', RELEASED='14. 12. 2026';
 const ROUTES={"vlak":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097],[50.112657,14.505016],[50.112646,14.504468],[50.112634,14.503804],[50.112634,14.503426],[50.112628,14.502527],[50.11226,14.502527],[50.112231,14.502169],[50.112156,14.501234],[50.112139,14.500992],[50.112127,14.500919],[50.11211,14.500857],[50.112081,14.500794],[50.112046,14.500758],[50.111966,14.500686],[50.111857,14.500632],[50.111828,14.500381],[50.111885,14.500363],[50.111989,14.499347],[50.112075,14.499311],[50.112237,14.499303],[50.112392,14.499267],[50.112392,14.499105],[50.11237,14.497946],[50.11237,14.497865]],"nahoru":[[50.114973,14.509615],[50.114973,14.509884],[50.115232,14.51019],[50.115284,14.509884],[50.11529,14.50984],[50.115307,14.509741],[50.115365,14.509634],[50.115365,14.509534],[50.115537,14.509534],[50.115618,14.509525],[50.115664,14.509517],[50.115653,14.509284],[50.115641,14.508932],[50.11563,14.508303],[50.11563,14.508106],[50.116281,14.508169],[50.116592,14.508179],[50.116833,14.50816],[50.117053,14.508106],[50.117277,14.508007],[50.117346,14.508035]],"dolu":[[50.115147,14.509642],[50.11516,14.510052],[50.115227,14.510121],[50.115147,14.51014],[50.114246,14.509018],[50.11417,14.509555],[50.114063,14.509966],[50.113987,14.51016],[50.11408,14.510488],[50.114017,14.51124],[50.114014,14.511275]],"klicov":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097]]};
 const HOME=[50.1151072,14.5095439], HOME_R=70, FAR=2000, DETOUR=1.3;
 
@@ -149,10 +154,10 @@ const STOPS={
   vlak:{name:'Vysočany',full:'Praha-Vysočany',alt:['Praha-Vysočany','Praha - Vysočany'],to:'hl',train:true,kwOnly:true,via:'vršovic',
     kw:['hl.n','hlavní','masaryk','smíchov','vršovic','beroun','radotín','řevnic','rakovník','kladno','hostivař','strašnic','benešov'],
     direct:['vršovic','benešov','říčany','strančice','čerčany','strašnic','hostivař','uhříněves','krč','braník','vrané','dobříš'],
-    walk:15,run:12,on:false,arr:'train',bg:'#1b2230'},
-  nahoru:{name:'Klíčovská',alt:['Klíčovská'],to:'Prosek',kw:['prosek','novoborsk','letňan','střížkov','čakovic'],walk:8,run:5,on:true,arr:'up',bg:'#1e2422'},
-  dolu:{name:'Pod Krocínkou',alt:['Pod Krocínkou','Krocínka'],to:'Vysočanská',kw:['českomoravsk','vysočansk','palmovk','libeň'],walk:6,run:3,on:true,arr:'down',bg:'#262019'},
-  klicov:{name:'Ke Klíčovu',alt:['Ke Klíčovu'],to:'Vysočanská',kw:['českomoravsk','vysočansk','palmovk','libeň'],walk:12,run:8,on:false,arr:'far',bg:'#1f1d24'}
+    walk:15,run:12,on:false,arr:'train',bg:'#1b2230',bgL:'#dde3ee'},
+  nahoru:{name:'Klíčovská',alt:['Klíčovská'],to:'Prosek',kw:['prosek','novoborsk','letňan','střížkov','čakovic'],walk:8,run:5,on:true,arr:'up',bg:'#1e2422',bgL:'#dde7e1'},
+  dolu:{name:'Pod Krocínkou',alt:['Pod Krocínkou','Krocínka'],to:'Vysočanská',kw:['českomoravsk','vysočansk','palmovk','libeň'],walk:6,run:3,on:true,arr:'down',bg:'#262019',bgL:'#ece3d6'},
+  klicov:{name:'Ke Klíčovu',alt:['Ke Klíčovu'],to:'Vysočanská',kw:['českomoravsk','vysočansk','palmovk','libeň'],walk:12,run:8,on:false,arr:'far',bg:'#1f1d24',bgL:'#e5e1ec'}
 };
 const ORDER0=['vlak','nahoru','dolu','klicov'];
 const SHADES=['#135e3a','#23824f','#5b9a2c','#cf9216','#e2700f','#c9471a','#a8222c'], GREY='#4a4a4a';
@@ -164,10 +169,10 @@ cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky
  addKey:'Doplň ho v nastavení.',checkKey:'Zkontroluj klíč v nastavení.',noData:'Není spojení a nemám uložený jízdní řád.',
  next:'další',nextH:'další spoje',direct:'přímo do Vršovic',change:'přestup na hlavním, dál v {t}',dShort:'přímý',cShort:'přestup',track:'kolej',trackOther:'kolej {k}!',
  posHome:'poloha: doma',posWay:'poloha: na cestě, zbývá asi {m} min chůze',posOff:'poloha: mimo trasu, počítám vzdušnou čarou',posFar:'jsi příliš daleko',ver:'Verze',rel:'vydáno',
- setTitle:'Nastavení',langH:'Jazyk',keyH:'Klíč k živým datům',
+ setTitle:'Nastavení',langH:'Jazyk',themeH:'Vzhled',thDark:'Tmavý',thLight:'Světlý',thAuto:'Podle telefonu',keyH:'Klíč k živým datům',
  keyP:'Odjezdy jdou z otevřených dat pražské dopravy (Golemio). Bezplatný klíč získáš na <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Na každém telefonu jednou.',
  stopsH:'Zastávky',stopsP:'Zaškrtnuté se ukazují na úvodní obrazovce. Šipkami změníš pořadí.',
- timesH:'Čas na cestu',timesP:'Kolik minut ti trvá cesta z domova. Podle toho se mění barva.',walkL:'pěšky',runL:'rychle / během',
+ timesH:'Čas na cestu',timesP:'Kolik minut ti trvá cesta z domova. Podle toho se mění barva.',walkL:'pěšky (min)',runL:'rychle (min)',
  gpsH:'Poloha',gpsL:'Počítat podle toho, kde zrovna jsem (GPS)',gpsP:'Když už jsi na cestě, aplikace zkrátí potřebný čas podle toho, kolik trasy ti zbývá. Doma platí plné časy.',
  save:'Uložit',reset:'Znovu určit směry',resetDone:'Hotovo',pickT:'{s}: kterým směrem na {to}?',pickP:'Nepoznal jsem, které nástupiště jede tvým směrem. Vyber ho jednou, příště už to bude vědět.',plat:'nástupiště',
  say:[['stihneš i kafe','klidně si ještě zavaž tkaničky','autobus počká na tebe, ne ty na něj'],['v klidu pěšky','procházkovým tempem','žádný stres'],['jdi a nezastavuj','tak akorát','bez zastávky u schránky'],['přidej do kroku','svižně, prosím','tkaničky si zavážeš později'],['klusem, poklusem','hop, hop, hop','už ne procházka'],['poběž!','teď nebo nikdy!','dneska bez rozcvičky!'],['nestihneš, další v {t}','tenhle ujel, příští v {t}','dýchej, další jede v {t}']],
@@ -178,10 +183,10 @@ pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej 
  addKey:'Uzupełnij go w ustawieniach.',checkKey:'Sprawdź klucz w ustawieniach.',noData:'Brak połączenia i zapisanego rozkładu.',
  next:'następne',nextH:'kolejne połączenia',direct:'bezpośrednio do Vršovic',change:'przesiadka na głównym, dalej o {t}',dShort:'bezpośredni',cShort:'przesiadka',track:'tor',trackOther:'tor {k}!',
  posHome:'pozycja: w domu',posWay:'pozycja: w drodze, zostało ok. {m} min marszu',posOff:'pozycja: poza trasą, liczę w linii prostej',posFar:'jesteś za daleko',ver:'Wersja',rel:'wydana',
- setTitle:'Ustawienia',langH:'Język',keyH:'Klucz do danych na żywo',
+ setTitle:'Ustawienia',langH:'Język',themeH:'Wygląd',thDark:'Ciemny',thLight:'Jasny',thAuto:'Jak w telefonie',keyH:'Klucz do danych na żywo',
  keyP:'Odjazdy pochodzą z otwartych danych praskiej komunikacji (Golemio). Darmowy klucz: <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Raz na każdym telefonie.',
  stopsH:'Przystanki',stopsP:'Zaznaczone widać na ekranie głównym. Strzałkami zmienisz kolejność.',
- timesH:'Czas dojścia',timesP:'Ile minut idziesz z domu. Od tego zależy kolor.',walkL:'pieszo',runL:'szybko / biegiem',
+ timesH:'Czas dojścia',timesP:'Ile minut idziesz z domu. Od tego zależy kolor.',walkL:'pieszo (min)',runL:'szybko (min)',
  gpsH:'Lokalizacja',gpsL:'Licz według tego, gdzie jestem (GPS)',gpsP:'Gdy jesteś już w drodze, aplikacja skróci potrzebny czas o przebytą część trasy. W domu obowiązują pełne czasy.',
  save:'Zapisz',reset:'Ustal kierunki od nowa',resetDone:'Gotowe',pickT:'{s}: który kierunek na {to}?',pickP:'Nie rozpoznałem, który peron jedzie w twoją stronę. Wybierz raz, następnym razem już będzie wiedział.',plat:'peron',
  say:[['zdążysz nawet na kawę','spokojnie, zawiąż jeszcze sznurówki','to autobus czeka na ciebie, nie ty na niego'],['spokojnie, spacerkiem','tempem spacerowym','zero stresu'],['idź i się nie zatrzymuj','w sam raz','bez postoju przy skrzynce'],['przyspiesz kroku','żwawo, proszę','sznurówki zawiążesz później'],['truchtem','hop, hop, hop','to już nie spacer'],['biegnij!','teraz albo nigdy!','dziś bez rozgrzewki!'],['nie zdążysz, następny o {t}','ten odjechał, kolejny o {t}','oddychaj, następny o {t}']],
@@ -192,10 +197,10 @@ en:{arr:{train:'train',up:'↑ uphill',down:'↓ downhill',far:'↓ further on f
  addKey:'Add it in settings.',checkKey:'Check the key in settings.',noData:'No connection and no saved timetable.',
  next:'next',nextH:'next departures',direct:'direct to Vršovice',change:'change at main station, onward at {t}',dShort:'direct',cShort:'change',track:'track',trackOther:'track {k}!',
  posHome:'location: at home',posWay:'location: on the way, about {m} min walk left',posOff:'location: off route, using straight line',posFar:'you are too far away',ver:'Version',rel:'released',
- setTitle:'Settings',langH:'Language',keyH:'Live data key',
+ setTitle:'Settings',langH:'Language',themeH:'Appearance',thDark:'Dark',thLight:'Light',thAuto:'Match phone',keyH:'Live data key',
  keyP:'Departures come from Prague transport open data (Golemio). Get a free key at <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Once per phone.',
  stopsH:'Stops',stopsP:'Ticked stops show on the home screen. Use the arrows to reorder.',
- timesH:'Time to the stop',timesP:'How many minutes it takes from home. The colour depends on it.',walkL:'walking',runL:'fast / running',
+ timesH:'Time to the stop',timesP:'How many minutes it takes from home. The colour depends on it.',walkL:'walking (min)',runL:'fast (min)',
  gpsH:'Location',gpsL:'Use where I am right now (GPS)',gpsP:'Once you are on the way, the app shortens the time you need by how much of the route is left. At home the full times apply.',
  save:'Save',reset:'Detect directions again',resetDone:'Done',pickT:'{s}: which way to {to}?',pickP:'I could not tell which platform goes your way. Pick it once and it will remember.',plat:'platform',
  say:[['time for a coffee','tie your shoelaces, no rush','the bus waits for you, not the other way round'],['easy walk','strolling pace','no stress'],['keep walking, no stops','just right','no stopping at the mailbox'],['pick up the pace','brisk, please','shoelaces can wait'],['jog it','hop, hop, hop','this is no stroll'],['run!','now or never!','no warm-up today!'],["you won't make it, next at {t}","this one's gone, next at {t}",'breathe, next at {t}']],
@@ -235,6 +240,14 @@ const order=()=>{const o=(cfg.order||[]).filter(i=>STOPS[i]);ORDER0.forEach(i=>{
 const times=id=>({walk:+(cfg['w-'+id]||STOPS[id].walk),run:+(cfg['r-'+id]||STOPS[id].run)});
 const shown=id=>cfg['s-'+id]!=null?cfg['s-'+id]:STOPS[id].on;
 const gpsOn=()=>cfg.gps!==false;
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+const themeOf=t=>t==='auto'?(mq&&mq.matches?'light':'dark'):(t||'dark');
+const isLight=()=>themeOf(cfg.theme)==='light';
+function applyTheme(t){
+  const m=themeOf(t);document.documentElement.dataset.theme=m;
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=m==='light'?'#f4f2ed':'#161616';
+}
+if(mq&&mq.addEventListener) mq.addEventListener('change',()=>{applyTheme($('#set').classList.contains('on')&&draft?draft.theme:cfg.theme);if($('#home').classList.contains('on'))buildHome()});
 const key=()=>ls.get('key','');
 const toName=id=>STOPS[id].to==='hl'?L().hl:STOPS[id].to;
 
@@ -427,7 +440,7 @@ function buildHome(){
   let ids=order().filter(shown); if(!ids.length) ids=['dolu'];
   ids.forEach(id=>{
     const s=STOPS[id], b=document.createElement('button');
-    b.className='stop';b.style.background=s.bg;b.dataset.go=id;
+    b.className='stop';b.style.background=isLight()?s.bgL:s.bg;b.dataset.go=id;
     b.innerHTML='<span class="arr">'+esc(L().arr[s.arr])+'</span><span class="nm">'+esc(s.name)+'</span><span class="to">'+esc(L().dir+' '+toName(id))+'</span><span class="pv" id="pv-'+id+'"></span>';
     b.onclick=()=>go('det',id);
     box.append(b);
@@ -483,6 +496,7 @@ function render(){
 function show(scr){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===scr))}
 function enter(scr,id){
   clearInterval(poll);
+  if(scr!=='set'){applyTheme(cfg.theme);texts()}
   if(scr==='det'){
     cur=id;$('#dname').textContent=(STOPS[id].full||STOPS[id].name)+' → '+toName(id);
     show('det');render();refresh(id);startGps();
@@ -520,7 +534,7 @@ function texts(){
   $('#ver').textContent=L().ver+' '+VERSION+' · '+L().rel+' '+RELEASED;
 }
 function openSet(){
-  draft={lang:lang(),order:order(),show:{},w:{},r:{}};
+  draft={lang:lang(),theme:cfg.theme||'dark',order:order(),show:{},w:{},r:{}};
   for(const id in STOPS){draft.show[id]=shown(id);const t=times(id);draft.w[id]=t.walk;draft.r[id]=t.run}
   $('#k').value=key();$('#gps').checked=gpsOn();$('#reset').textContent=L().reset;
   drawSet();
@@ -532,6 +546,11 @@ function drawSet(){
   [['cs','Čeština'],['pl','Polski'],['en','English']].forEach(([c,n])=>{
     const b=document.createElement('button');b.textContent=n;b.className=c===draft.lang?'on':'';
     b.onclick=()=>{readTimes();draft.lang=c;drawSet()};$('#langs').append(b);
+  });
+  $('#themes').innerHTML='';
+  [['dark',LL.thDark],['light',LL.thLight],['auto',LL.thAuto]].forEach(([c,n])=>{
+    const b=document.createElement('button');b.textContent=n;b.className=c===draft.theme?'on':'';
+    b.onclick=()=>{readTimes();draft.theme=c;applyTheme(c);drawSet()};$('#themes').append(b);
   });
   const ol=$('#olist');ol.innerHTML='';
   draft.order.forEach((id,i)=>{
@@ -548,11 +567,12 @@ function drawSet(){
   });
   const tl=$('#tlist');tl.innerHTML='';
   draft.order.forEach(id=>{
+    const nm=document.createElement('div');nm.className='tname';nm.textContent=STOPS[id].name;tl.append(nm);
     const row=document.createElement('div');row.className='row';
     row.innerHTML='<div><label for="w-'+id+'"></label><input id="w-'+id+'" type="number" inputmode="numeric" min="1" max="60"></div><div><label for="r-'+id+'"></label><input id="r-'+id+'" type="number" inputmode="numeric" min="1" max="60"></div>';
     tl.append(row);
-    row.querySelector('[for="w-'+id+'"]').textContent=STOPS[id].name+' – '+LL.walkL;
-    row.querySelector('[for="r-'+id+'"]').textContent=STOPS[id].name+' – '+LL.runL;
+    row.querySelector('[for="w-'+id+'"]').textContent=LL.walkL;
+    row.querySelector('[for="r-'+id+'"]').textContent=LL.runL;
     row.querySelector('#w-'+id).value=draft.w[id];row.querySelector('#r-'+id).value=draft.r[id];
   });
 }
@@ -560,7 +580,7 @@ function readTimes(){for(const id in STOPS){const w=$('#w-'+id),r=$('#r-'+id);if
 $('#save').onclick=()=>{
   readTimes();
   ls.set('key',$('#k').value.trim());
-  cfg.lang=draft.lang;cfg.order=draft.order;cfg.gps=$('#gps').checked;
+  cfg.lang=draft.lang;cfg.theme=draft.theme;cfg.order=draft.order;cfg.gps=$('#gps').checked;
   for(const id in STOPS){cfg['s-'+id]=draft.show[id];cfg['w-'+id]=draft.w[id];cfg['r-'+id]=draft.r[id]}
   ls.set('cfg',cfg);liveOk={};texts();if(!gpsOn())stopGps();
   if(history.state&&history.state.scr==='set'&&history.length>1) history.back(); else {history.replaceState({scr:'home'},'',location.pathname);enter('home')}
@@ -574,6 +594,7 @@ $('#gear').onclick=()=>go('set');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGps();else{startGps();cur?refresh(cur):enter('home')}});
 
 /* ---------- start ---------- */
+applyTheme(cfg.theme);
 texts();
 setInterval(render,250);
 const h=location.hash.slice(1);
