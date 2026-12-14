@@ -140,6 +140,9 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
   <h3 data-t="gpsH"></h3>
   <label class="chk"><input type="checkbox" id="gps"> <span data-t="gpsL"></span></label>
   <p data-t="gpsP"></p>
+  <h3 data-t="wxH"></h3>
+  <label class="chk"><input type="checkbox" id="wxon"> <span data-t="wxL"></span></label>
+  <p data-t="wxP"></p>
   <button class="btn" id="save" data-t="save"></button><button class="btn ghost" id="reset" data-t="reset"></button>
   <p id="ver" style="margin-top:28px"></p>
   <h3>Diagnostika</h3>
@@ -173,7 +176,7 @@ const SHADES=['#135e3a','#23824f','#5b9a2c','#cf9216','#e2700f','#c9471a','#a822
 
 const T={
 cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky'},dir:'směr',hl:'hlavní nádraží',
- in:'za',min:'min',now:'teď',gear:'nastavení',incl:'vč. zpoždění +{d} min',ontime:'zatím včas',wxFeels:'pocitově {f} °C',wxRain:'déšť do hodiny ({p} %)',wxIce:'pozor, náledí',wxWind:'silný vítr',noLive:'bez aktuálních dat',notFound:'zastávka nenalezena',atStop:'jsi na zastávce',unverified:'přípoj neověřen',
+ in:'za',min:'min',now:'teď',gear:'nastavení',incl:'vč. zpoždění +{d} min',ontime:'zatím včas',wxH:'Počasí',wxL:'Ukazovat počasí, když jsem doma',wxP:'Teplota, pocitová teplota a varování (déšť, náledí, vítr) nad odpočtem. Potřebuje zapnutou polohu.',wxFeels:'pocitově {f} °C',wxRain:'déšť do hodiny ({p} %)',wxIce:'pozor, náledí',wxWind:'silný vítr',noLive:'bez aktuálních dat',notFound:'zastávka nenalezena',atStop:'jsi na zastávce',unverified:'přípoj neověřen',
  sayTrain:[['rychlou chůzí','svižně, bez zastavení','tkaničky počkají'],['teď hodně rychle!','nejrychlejší chůzí!','ani krok jinam než vpřed!']],dataFrom:'data z {t}',
  offline:'bez signálu – podle jízdního řádu, bez zpoždění',nothing:'nic nejede',loading:'načítám',badkey:'špatný klíč',nokey:'chybí klíč',
  addKey:'Doplň ho v nastavení.',checkKey:'Zkontroluj klíč v nastavení.',noData:'Není spojení a nemám uložený jízdní řád.',
@@ -188,7 +191,7 @@ cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky
  say:[['stihneš i kafe','klidně si ještě zavaž tkaničky','autobus počká na tebe, ne ty na něj'],['v klidu pěšky','procházkovým tempem','žádný stres'],['jdi a nezastavuj','tak akorát','bez zastávky u schránky'],['přidej do kroku','svižně, prosím','tkaničky si zavážeš později'],['klusem, poklusem','hop, hop, hop','už ne procházka'],['poběž!','teď nebo nikdy!','dneska bez rozcvičky!'],['nestihneš, další v {t}','tenhle ujel, příští v {t}','dýchej, další jede v {t}']],
  lost:'nestihneš'},
 pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej pieszo'},dir:'kierunek',hl:'Dworzec Główny',
- in:'za',min:'min',now:'teraz',gear:'ustawienia',incl:'z opóźnieniem +{d} min',ontime:'na razie punktualnie',wxFeels:'odczuwalna {f} °C',wxRain:'deszcz w ciągu godziny ({p} %)',wxIce:'uwaga, gołoledź',wxWind:'silny wiatr',noLive:'brak aktualnych danych',notFound:'nie znaleziono przystanku',atStop:'jesteś na przystanku',unverified:'przesiadka niepotwierdzona',
+ in:'za',min:'min',now:'teraz',gear:'ustawienia',incl:'z opóźnieniem +{d} min',ontime:'na razie punktualnie',wxH:'Pogoda',wxL:'Pokazuj pogodę, gdy jestem w domu',wxP:'Temperatura, odczuwalna temperatura i ostrzeżenia (deszcz, gołoledź, wiatr) nad odliczaniem. Wymaga włączonej lokalizacji.',wxFeels:'odczuwalna {f} °C',wxRain:'deszcz w ciągu godziny ({p} %)',wxIce:'uwaga, gołoledź',wxWind:'silny wiatr',noLive:'brak aktualnych danych',notFound:'nie znaleziono przystanku',atStop:'jesteś na przystanku',unverified:'przesiadka niepotwierdzona',
  sayTrain:[['szybkim krokiem','żwawo, bez zatrzymywania','sznurówki poczekają'],['teraz bardzo szybko!','najszybszym krokiem!','ani kroku w bok, tylko naprzód!']],dataFrom:'dane z {t}',
  offline:'brak sygnału – wg rozkładu, bez opóźnień',nothing:'nic nie jedzie',loading:'wczytuję',badkey:'zły klucz',nokey:'brak klucza',
  addKey:'Uzupełnij go w ustawieniach.',checkKey:'Sprawdź klucz w ustawieniach.',noData:'Brak połączenia i zapisanego rozkładu.',
@@ -203,7 +206,7 @@ pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej 
  say:[['zdążysz nawet na kawę','spokojnie, zawiąż jeszcze sznurówki','to autobus czeka na ciebie, nie ty na niego'],['spokojnie, spacerkiem','tempem spacerowym','zero stresu'],['idź i się nie zatrzymuj','w sam raz','bez postoju przy skrzynce'],['przyspiesz kroku','żwawo, proszę','sznurówki zawiążesz później'],['truchtem','hop, hop, hop','to już nie spacer'],['biegnij!','teraz albo nigdy!','dziś bez rozgrzewki!'],['nie zdążysz, następny o {t}','ten odjechał, kolejny o {t}','oddychaj, następny o {t}']],
  lost:'nie zdążysz'},
 en:{arr:{train:'train',up:'↑ uphill',down:'↓ downhill',far:'↓ further on foot'},dir:'towards',hl:'main station',
- in:'in',min:'min',now:'now',gear:'settings',incl:'incl. delay +{d} min',ontime:'on time so far',wxFeels:'feels like {f} °C',wxRain:'rain within an hour ({p} %)',wxIce:'watch out, ice',wxWind:'strong wind',noLive:'no live data',notFound:'stop not found',atStop:'you are at the stop',unverified:'connection not verified',
+ in:'in',min:'min',now:'now',gear:'settings',incl:'incl. delay +{d} min',ontime:'on time so far',wxH:'Weather',wxL:'Show weather when I am at home',wxP:'Temperature, feels-like temperature and warnings (rain, ice, wind) above the countdown. Needs location turned on.',wxFeels:'feels like {f} °C',wxRain:'rain within an hour ({p} %)',wxIce:'watch out, ice',wxWind:'strong wind',noLive:'no live data',notFound:'stop not found',atStop:'you are at the stop',unverified:'connection not verified',
  sayTrain:[['brisk walk','briskly, no stopping','shoelaces can wait'],['very fast now!','your fastest walk!','no step but forward!']],dataFrom:'data from {t}',
  offline:'no signal – timetable only, no delays',nothing:'nothing running',loading:'loading',badkey:'wrong key',nokey:'no key',
  addKey:'Add it in settings.',checkKey:'Check the key in settings.',noData:'No connection and no saved timetable.',
@@ -261,6 +264,7 @@ const order=()=>{const o=(cfg.order||[]).filter(i=>STOPS[i]);ORDER0.forEach(i=>{
 const times=id=>({walk:+(cfg['w-'+id]||STOPS[id].walk),run:+(cfg['r-'+id]||STOPS[id].run)});
 const shown=id=>cfg['s-'+id]!=null?cfg['s-'+id]:STOPS[id].on;
 const gpsOn=()=>cfg.gps!==false;
+const wxOn=()=>cfg.wx!==false;
 const mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
 const themeOf=t=>t==='auto'?(mq&&mq.matches?'light':'dark'):(t||'dark');
 const isLight=()=>themeOf(cfg.theme)==='light';
@@ -561,8 +565,8 @@ function render(){
   setH($('#next'),nx.length?'<div class="nxh">'+esc(LL.nextH)+'</div>'+nx.map(x=>'<div class="nx"><span class="tm">'+timeHtml(x)+'</span>'
     +(s.train&&x.line?'<span class="ln">'+esc(x.line)+'</span>':'')
     +'<span class="tg">'+(s.via?(x.direct===true?esc(LL.dShort):x.conn?esc(LL.cShort)+' '+hhmm(x.conn)+(x.offline?' ?':''):''):esc(LL.in+' '+Math.max(0,Math.floor((x.t-now)/60000))+' '+LL.min))+'</span></div>').join(''):'');
-  if(r.k==='home') loadWx();
-  renderWx(r.k==='home');
+  if(r.k==='home'&&wxOn()) loadWx();
+  renderWx(r.k==='home'&&wxOn());
   $('#pos').textContent=r.k==='home'?LL.posHome:r.k==='way'?fill(LL.posWay,{m:Math.max(1,Math.round(times(cur).walk*r.f))}):r.k==='off'?LL.posOff:r.k==='far'?LL.posFar:'';
   $('#note').textContent=u.offline?LL.offline:stale(u)?fill(LL.dataFrom,{t:hhmm(u.at)}):'';
 }
@@ -611,7 +615,7 @@ function texts(){
 function openSet(){
   draft={lang:lang(),theme:cfg.theme||'dark',order:order(),show:{},w:{},r:{}};
   for(const id in STOPS){draft.show[id]=shown(id);const t=times(id);draft.w[id]=t.walk;draft.r[id]=t.run}
-  $('#k').value=key();$('#gps').checked=gpsOn();$('#reset').textContent=L().reset;
+  $('#k').value=key();$('#gps').checked=gpsOn();$('#wxon').checked=wxOn();$('#reset').textContent=L().reset;
   drawSet();
 }
 function drawSet(){
@@ -655,7 +659,7 @@ function readTimes(){for(const id in STOPS){const w=$('#w-'+id),r=$('#r-'+id);if
 $('#save').onclick=()=>{
   readTimes();
   ls.set('key',$('#k').value.trim());
-  cfg.lang=draft.lang;cfg.theme=draft.theme;cfg.order=draft.order;cfg.gps=$('#gps').checked;
+  cfg.lang=draft.lang;cfg.theme=draft.theme;cfg.order=draft.order;cfg.gps=$('#gps').checked;cfg.wx=$('#wxon').checked;
   for(const id in STOPS){cfg['s-'+id]=draft.show[id];cfg['w-'+id]=draft.w[id];cfg['r-'+id]=draft.r[id]}
   ls.set('cfg',cfg);liveOk={};texts();if(!gpsOn())stopGps();
   if(history.state&&history.state.scr==='set'&&history.length>1) history.back(); else {history.replaceState({scr:'home'},'',location.pathname);enter('home')}
