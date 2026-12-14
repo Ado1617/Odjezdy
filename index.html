@@ -57,6 +57,13 @@ s{opacity:.6;text-decoration-thickness:2px}
 #tn{font-size:14px;opacity:.8;margin-top:.5em}
 #tn b{display:inline-block;font-size:clamp(20px,6vw,28px);background:var(--hot);color:#161616;padding:.1em .5em;border-radius:3px;margin-top:.3em}
 #det footer{padding:0 20px 20px;text-align:center;font-size:clamp(15px,4.2vw,19px);opacity:.88;min-height:3.4em}
+#next{max-width:26em;margin:0 auto}
+.nxh{font-size:13px;opacity:.75;margin-bottom:.2em}
+.nx{display:flex;align-items:center;justify-content:center;gap:.9em;padding:.4em 0;border-top:1px solid rgba(255,255,255,.28)}
+.nx:last-child{border-bottom:1px solid rgba(255,255,255,.28)}
+.nx .tm{font-family:"Barlow Condensed",sans-serif;font-size:1.25em;font-weight:700}
+.nx .ln{background:rgba(0,0,0,.25);padding:0 .4em;border-radius:3px}
+.nx .tg{opacity:.9}
 #note,#pos{font-size:13px;opacity:.8;margin-top:.35em}
 
 /* nastavení, výběr směru */
@@ -134,7 +141,7 @@ input[type=text],input[type=number]{font:500 16px Barlow,sans-serif;width:100%;m
 
 <script>
 {
-const VERSION='2.5', RELEASED='14. 12. 2026';
+const VERSION='2.6', RELEASED='14. 12. 2026';
 const ROUTES={"vlak":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097],[50.112657,14.505016],[50.112646,14.504468],[50.112634,14.503804],[50.112634,14.503426],[50.112628,14.502527],[50.11226,14.502527],[50.112231,14.502169],[50.112156,14.501234],[50.112139,14.500992],[50.112127,14.500919],[50.11211,14.500857],[50.112081,14.500794],[50.112046,14.500758],[50.111966,14.500686],[50.111857,14.500632],[50.111828,14.500381],[50.111885,14.500363],[50.111989,14.499347],[50.112075,14.499311],[50.112237,14.499303],[50.112392,14.499267],[50.112392,14.499105],[50.11237,14.497946],[50.11237,14.497865]],"nahoru":[[50.114973,14.509615],[50.114973,14.509884],[50.115232,14.51019],[50.115284,14.509884],[50.11529,14.50984],[50.115307,14.509741],[50.115365,14.509634],[50.115365,14.509534],[50.115537,14.509534],[50.115618,14.509525],[50.115664,14.509517],[50.115653,14.509284],[50.115641,14.508932],[50.11563,14.508303],[50.11563,14.508106],[50.116281,14.508169],[50.116592,14.508179],[50.116833,14.50816],[50.117053,14.508106],[50.117277,14.508007],[50.117346,14.508035]],"dolu":[[50.115147,14.509642],[50.11516,14.510052],[50.115227,14.510121],[50.115147,14.51014],[50.114246,14.509018],[50.11417,14.509555],[50.114063,14.509966],[50.113987,14.51016],[50.11408,14.510488],[50.114017,14.51124],[50.114014,14.511275]],"klicov":[[50.11529,14.50984],[50.115232,14.51019],[50.115227,14.51019],[50.114973,14.509884],[50.114892,14.509804],[50.114224,14.508987],[50.114207,14.509095],[50.114086,14.509158],[50.114,14.509221],[50.113729,14.509408],[50.113631,14.509104],[50.113602,14.509022],[50.113567,14.508968],[50.113527,14.508924],[50.113487,14.508905],[50.113337,14.508313],[50.113009,14.507136],[50.112888,14.506723],[50.112779,14.506255],[50.112715,14.505879],[50.11268,14.505519],[50.112663,14.505097]]};
 const HOME=[50.1151072,14.5095439], HOME_R=70, FAR=2000, DETOUR=1.3;
 
@@ -155,7 +162,7 @@ cs:{arr:{train:'vlak',up:'↑ do kopce',down:'↓ z kopce',far:'↓ dál pěšky
  in:'za',min:'min',now:'teď',gear:'nastavení',incl:'vč. zpoždění +{d} min',ontime:'zatím včas',dataFrom:'data z {t}',
  offline:'bez signálu – podle jízdního řádu, bez zpoždění',nothing:'nic nejede',loading:'načítám',badkey:'špatný klíč',nokey:'chybí klíč',
  addKey:'Doplň ho v nastavení.',checkKey:'Zkontroluj klíč v nastavení.',noData:'Není spojení a nemám uložený jízdní řád.',
- next:'další',direct:'přímo do Vršovic',change:'přestup na hlavním, dál v {t}',dShort:'přímý',cShort:'přestup',track:'kolej',trackOther:'kolej {k}!',
+ next:'další',nextH:'další spoje',direct:'přímo do Vršovic',change:'přestup na hlavním, dál v {t}',dShort:'přímý',cShort:'přestup',track:'kolej',trackOther:'kolej {k}!',
  posHome:'poloha: doma',posWay:'poloha: na cestě, zbývá asi {m} min chůze',posOff:'poloha: mimo trasu, počítám vzdušnou čarou',posFar:'jsi příliš daleko',ver:'Verze',rel:'vydáno',
  setTitle:'Nastavení',langH:'Jazyk',keyH:'Klíč k živým datům',
  keyP:'Odjezdy jdou z otevřených dat pražské dopravy (Golemio). Bezplatný klíč získáš na <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Na každém telefonu jednou.',
@@ -169,7 +176,7 @@ pl:{arr:{train:'pociąg',up:'↑ pod górę',down:'↓ z górki',far:'↓ dalej 
  in:'za',min:'min',now:'teraz',gear:'ustawienia',incl:'z opóźnieniem +{d} min',ontime:'na razie punktualnie',dataFrom:'dane z {t}',
  offline:'brak sygnału – wg rozkładu, bez opóźnień',nothing:'nic nie jedzie',loading:'wczytuję',badkey:'zły klucz',nokey:'brak klucza',
  addKey:'Uzupełnij go w ustawieniach.',checkKey:'Sprawdź klucz w ustawieniach.',noData:'Brak połączenia i zapisanego rozkładu.',
- next:'następne',direct:'bezpośrednio do Vršovic',change:'przesiadka na głównym, dalej o {t}',dShort:'bezpośredni',cShort:'przesiadka',track:'tor',trackOther:'tor {k}!',
+ next:'następne',nextH:'kolejne połączenia',direct:'bezpośrednio do Vršovic',change:'przesiadka na głównym, dalej o {t}',dShort:'bezpośredni',cShort:'przesiadka',track:'tor',trackOther:'tor {k}!',
  posHome:'pozycja: w domu',posWay:'pozycja: w drodze, zostało ok. {m} min marszu',posOff:'pozycja: poza trasą, liczę w linii prostej',posFar:'jesteś za daleko',ver:'Wersja',rel:'wydana',
  setTitle:'Ustawienia',langH:'Język',keyH:'Klucz do danych na żywo',
  keyP:'Odjazdy pochodzą z otwartych danych praskiej komunikacji (Golemio). Darmowy klucz: <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Raz na każdym telefonie.',
@@ -183,7 +190,7 @@ en:{arr:{train:'train',up:'↑ uphill',down:'↓ downhill',far:'↓ further on f
  in:'in',min:'min',now:'now',gear:'settings',incl:'incl. delay +{d} min',ontime:'on time so far',dataFrom:'data from {t}',
  offline:'no signal – timetable only, no delays',nothing:'nothing running',loading:'loading',badkey:'wrong key',nokey:'no key',
  addKey:'Add it in settings.',checkKey:'Check the key in settings.',noData:'No connection and no saved timetable.',
- next:'next',direct:'direct to Vršovice',change:'change at main station, onward at {t}',dShort:'direct',cShort:'change',track:'track',trackOther:'track {k}!',
+ next:'next',nextH:'next departures',direct:'direct to Vršovice',change:'change at main station, onward at {t}',dShort:'direct',cShort:'change',track:'track',trackOther:'track {k}!',
  posHome:'location: at home',posWay:'location: on the way, about {m} min walk left',posOff:'location: off route, using straight line',posFar:'you are too far away',ver:'Version',rel:'released',
  setTitle:'Settings',langH:'Language',keyH:'Live data key',
  keyP:'Departures come from Prague transport open data (Golemio). Get a free key at <a href="https://api.golemio.cz/api-keys" target="_blank" rel="noopener">api.golemio.cz/api-keys</a>. Once per phone.',
@@ -212,12 +219,14 @@ function gfetch(url){
   const p=qTail.then(run,run); qTail=p.catch(()=>{}); return p;
 }
 const $=s=>document.querySelector(s);
+const setH=(el,v)=>{if(el._h!==v){el.innerHTML=v;el._h=v}};   // překreslit jen při změně, ať pulzování neskáče
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem('odj.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
           set(k,v){try{localStorage.setItem('odj.'+k,JSON.stringify(v))}catch(e){}}};
 const low=s=>(s||'').toLocaleLowerCase('cs');
 
 let passHl=ls.get('passHl',{});
+const isHl=n=>/hl\.?\s*n|hlavní/.test(n);   // „praha hl.n.“, „praha hlavní nádr.“ …
 let cfg=ls.get('cfg',{}), plat=ls.get('plat',{}), cache=ls.get('cache',{}), via=ls.get('via',{}), trav=ls.get('trav',{});
 const lang=()=>T[cfg.lang]?cfg.lang:'cs';
 const L=()=>T[lang()];
@@ -257,7 +266,7 @@ function travelOf(trip,raw){
     const st=(j.stop_times||j.stopTimes||[]).slice().sort((a,b)=>(a.stop_sequence||0)-(b.stop_sequence||0));
     const nm=t=>low(t.stop_name||(t.stop&&(t.stop.stop_name||(t.stop.properties||{}).stop_name)))||names[t.stop_id]||'';
     const a=st.findIndex(t=>nm(t).includes('vysočany')); if(a<0) return;
-    const b=st.findIndex((t,i)=>i>a&&nm(t).includes('hl.n')); if(b<0) return;
+    const b=st.findIndex((t,i)=>i>a&&isHl(nm(t))); if(b<0) return;
     const m=hm(st[b].arrival_time||st[b].departure_time)-hm(st[a].departure_time||st[a].arrival_time);
     if(m>=3&&m<=40){trav[trip]=m;ls.set('trav',trav)}
   }catch(e){}
@@ -271,9 +280,10 @@ async function direct(s,x,from='vysočany'){
     const q=await gfetch('https://api.golemio.cz/v2/gtfs/trips/'+encodeURIComponent(x.trip)+'?includeStops=true&includeStopTimes=true');
     if(q.ok){const raw=await q.text();if(from==='vysočany')travelOf(x.trip,raw);
       const seq=stopSeq(raw);
-      if(from==='vysočany'){diag.trip=diag.trip||{};diag.trip[x.trip]=seq?seq.slice(0,12).join(' | '):'(nečitelné) '+raw.slice(0,160)}
-      if(seq){const i=seq.findIndex(n=>n.includes(from));if(i>=0){r=seq.slice(i+1).some(n=>n.includes(s.via));
-        if(from==='vysočany'){passHl[x.trip]=seq.slice(i+1).some(n=>n.includes('hl.n'));ls.set('passHl',passHl)}}}
+      {const k0=seq?Math.max(0,seq.findIndex(n=>from==='hl.n'?isHl(n):n.includes(from))):0;diag.trip=diag.trip||{};diag.trip[from+' '+x.line+' '+x.head]=seq?seq.slice(k0,k0+9).join(' | '):'(nečitelné) '+raw.slice(0,160)}
+      const at=n=>from==='hl.n'?isHl(n):n.includes(from);
+      if(seq){const i=seq.findIndex(at);if(i>=0){r=seq.slice(i+1).some(n=>n.includes(s.via));
+        if(from==='vysočany'){passHl[x.trip]=seq.slice(i+1).some(isHl);ls.set('passHl',passHl)}}}
       else{const txt=low(raw),i=txt.indexOf(from);if(i>=0)r=txt.indexOf(s.via,i)>i}}
   }catch(e){}
   if(r===null&&s.direct.some(w=>low(x.head).includes(w))) r=true;
@@ -283,16 +293,19 @@ async function direct(s,x,from='vysočany'){
 const TRAVEL=15, CHANGE=2;
 async function connect(s,list){
   const dirs=list.filter(x=>x.direct===true), chg=list.filter(x=>x.direct!==true&&passHl[x.trip]!==false);
+  diag.chg=chg.length+' vlaků na hlavní (přes hl.n. známo u '+list.filter(x=>passHl[x.trip]===true).length+')';
   if(!chg.length) return dirs;
   let hl=[];
   try{
-    const r=await gfetch(API+'?names[]='+encodeURIComponent('Praha hl.n.')+'&minutesAfter=180&limit=80&mode=departures&order=real');
-    if(r.ok){const j=await r.json();hl=(j.departures||[]).filter(d=>!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t)}
+    for(const nm of ['Praha hl.n.','Praha hlavní nádraží','Praha hl. n.']){
+      const r=await gfetch(API+'?names[]='+encodeURIComponent(nm)+'&minutesAfter=180&limit=100&mode=departures&order=real');
+      if(r.ok){const j=await r.json();hl=(j.departures||[]).filter(d=>!(d.trip&&d.trip.is_canceled)).map(conv).filter(x=>!isNaN(x.t)).sort((a,b)=>a.t-b.t);if(hl.length){diag.hlName=nm;break}}
+    }
   }catch(e){}
   const first=Math.min(...chg.map(x=>x.t+tr(x,TRAVEL)*60000))+CHANGE*60000;
-  const viaDest=s.direct.concat(['tábor','budějovic','votic','zahradní','olbramovic']);
+  const viaDest=s.direct.concat(['tábor','budějovic','votic','zahradní','olbramovic','vlašim','sázav','kamenný']);
   const cand=hl.filter(x=>x.t>=first&&viaDest.some(w=>low(x.head).includes(w))).slice(0,6);
-  diag.hl=hl.length+' odjezdů z hl.n., kandidátů '+cand.length+': '+cand.map(x=>x.line+' '+x.head).join(', ');
+  diag.hl=(diag.hlName||'?')+': '+hl.length+' odjezdů, kandidátů '+cand.length+': '+cand.map(x=>x.line+' '+x.head).join(', ');
   for(const x of cand) x.direct=await direct(s,x,'hl.n');
   const good=cand.filter(x=>x.direct===true), kept=[];
   for(const x of chg){
@@ -426,15 +439,15 @@ function render(){
   if($('#home').classList.contains('on')) for(const id of order()){
     const el=$('#pv-'+id); if(!el) continue;
     const u=upcoming(id)[0];
-    if(!key()||!u){el.innerHTML='';continue}
+    if(!key()||!u){setH(el,'');continue}
     const left=(u.t-now)/1000, {lv}=level(id,left);
     let h='<i style="background:'+(lv<0?GREY:SHADES[lv])+'"></i>'+(left<60?L().now:L().in+' '+Math.floor(left/60)+' '+L().min)+' · '+timeHtml(u);
     if(stale(u)) h+='<span class="stale">'+fill(L().dataFrom,{t:hhmm(u.at)})+'</span>';
-    el.innerHTML=h;
+    setH(el,h);
   }
   if(!cur||!$('#det').classList.contains('on')) return;
   const det=$('#det'), list=upcoming(cur), u=list[0], n=list[1], s=STOPS[cur], LL=L();
-  const blank=(w,i)=>{det.style.background='var(--off)';$('#big').textContent='–:––';$('#big').classList.remove('long');$('#word').textContent=w;$('#badge').textContent='';$('#badge').className='';$('#info').textContent=i||'';$('#tn').textContent='';$('#next').textContent='';$('#note').textContent='';$('#pos').textContent=''};
+  const blank=(w,i)=>{det.style.background='var(--off)';$('#big').textContent='–:––';$('#big').classList.remove('long');$('#word').textContent=w;$('#badge').textContent='';$('#badge').className='';setH($('#info'),esc(i||''));setH($('#tn'),'');setH($('#next'),'');$('#note').textContent='';$('#pos').textContent=''};
   if(!key()) return blank(LL.nokey,LL.addKey);
   if(!u){
     const e=liveOk[cur];
@@ -449,17 +462,19 @@ function render(){
   else if(d>0){bd.textContent=fill(LL.incl,{d});bd.className='late pulse'}
   else{bd.textContent=LL.ontime;bd.className='ok'}
   let top=s.via?(u.direct===true?LL.direct:u.conn?fill(LL.change,{t:hhmm(u.conn)})+(u.cname?' ('+u.cname+')':''):''):'';
-  $('#info').innerHTML=(top?esc(top)+'\n':'')+(s.train?'':esc(u.line)+' · ')+esc(u.head)+' · '+timeHtml(u);
+  setH($('#info'),(top?esc(top)+'\n':'')+(s.train?'':esc(u.line)+' · ')+esc(u.head)+' · '+timeHtml(u));
   if(s.train){
     const tn=$('#tn'), pl=u.plat;
     let h=esc([u.line,u.num].filter(Boolean).join(' · '));
     if(pl&&String(pl).trim()==='3') h+=' · '+esc(LL.track)+' 3';
     else if(pl) h+='<br><b class="pulse">'+esc(fill(LL.trackOther,{k:pl}))+'</b>';
     if(u.conn&&u.cplat) h+='<br>'+esc(fill(LL.change,{t:hhmm(u.conn)}).split(',')[0])+': '+esc(LL.track)+' '+esc(u.cplat);
-    tn.innerHTML=h;
-  }else $('#tn').textContent='';
-  const nx=s.via?list.slice(1,3):(n?[n]:[]);
-  $('#next').innerHTML=nx.length?esc(LL.next)+' '+nx.map(x=>timeHtml(x)+(s.via?(x.line?' '+esc(x.line):'')+(x.direct===true?' '+esc(LL.dShort):x.conn?' '+esc(LL.cShort):''):' ('+LL.in+' '+Math.max(0,Math.floor((x.t-now)/60000))+' '+LL.min+')')).join(' · '):'';
+    setH(tn,h);
+  }else setH($('#tn'),'');
+  const nx=list.slice(1,3);
+  setH($('#next'),nx.length?'<div class="nxh">'+esc(LL.nextH)+'</div>'+nx.map(x=>'<div class="nx"><span class="tm">'+timeHtml(x)+'</span>'
+    +(s.train&&x.line?'<span class="ln">'+esc(x.line)+'</span>':'')
+    +'<span class="tg">'+(s.via?(x.direct===true?esc(LL.dShort):x.conn?esc(LL.cShort)+' '+hhmm(x.conn):''):esc(LL.in+' '+Math.max(0,Math.floor((x.t-now)/60000))+' '+LL.min))+'</span></div>').join(''):'');
   $('#pos').textContent=r.k==='home'?LL.posHome:r.k==='way'?fill(LL.posWay,{m:Math.max(1,Math.round(times(cur).walk*r.f))}):r.k==='off'?LL.posOff:r.k==='far'?LL.posFar:'';
   $('#note').textContent=u.offline?LL.offline:stale(u)?fill(LL.dataFrom,{t:hhmm(u.at)}):'';
 }
@@ -551,7 +566,7 @@ $('#save').onclick=()=>{
   if(history.state&&history.state.scr==='set'&&history.length>1) history.back(); else {history.replaceState({scr:'home'},'',location.pathname);enter('home')}
 };
 $('#reset').onclick=()=>{plat={};ls.set('plat',plat);via={};ls.set('via',via);$('#reset').textContent=T[draft.lang].resetDone};
-const dtext=()=>['verze '+VERSION+' ('+RELEASED+')','vlak: '+(diag.vys||'-'),'směr: '+(diag.dir||'-'),'hl.n.: '+(diag.hl||'-'),'trasy: '+JSON.stringify(diag.trip||{}),'---',...diag.log].join('\n');
+const dtext=()=>['verze '+VERSION+' ('+RELEASED+')','vlak: '+(diag.vys||'-'),'směr: '+(diag.dir||'-'),'přestupy: '+(diag.chg||'-'),'hl.n.: '+(diag.hl||'-'),'trasy: '+JSON.stringify(diag.trip||{}),'---',...diag.log].join('\n');
 $('#dg').onclick=()=>{$('#dgo').textContent=dtext()};
 $('#dgc').onclick=()=>{try{navigator.clipboard.writeText(dtext());$('#dgc').textContent='Zkopírováno'}catch(e){}};
 $('#back').onclick=()=>history.back();
